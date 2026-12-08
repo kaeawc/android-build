@@ -39,7 +39,7 @@ runs:
     - name: "Cache keys"
       shell: bash
       run: |
-        echo "BAZEL_REPOSITORY_CACHE_KEY=bazel-repo-v1-$RUNNER_OS-${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_install.json', 'maven_jvm_test_variants_install.json', 'maven_automobile_install.json', 'bazel/jdk/extensions.bzl') }}" >> "$GITHUB_ENV"
+        echo "BAZEL_REPOSITORY_CACHE_KEY=bazel-repo-v1-$RUNNER_OS-${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_install.json', 'maven_jvm_test_variants_install.json', 'bazel/jdk/extensions.bzl') }}" >> "$GITHUB_ENV"
         echo "BAZEL_DISK_CACHE_KEY=bazel-disk-v1-$RUNNER_OS-$GITHUB_SHA" >> "$GITHUB_ENV"
         echo "BAZEL_GO_REPOS_CACHE_KEY=bazel-go-repos-v1-$RUNNER_OS-${{ hashFiles('MODULE.bazel.lock') }}" >> "$GITHUB_ENV"
 
