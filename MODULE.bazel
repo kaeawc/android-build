@@ -15,7 +15,7 @@ bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "protobuf", version = "36.2")
 bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "rules_jvm_external", version = "7.2")
-bazel_dep(name = "rules_android", version = "0.8.1")
+bazel_dep(name = "rules_android", version = "0.8.2")
 
 # rules_android's Java toolchains (its tools' and the Android-only one aar_import and
 # android_library compile with) run javac on rules_java's default runtime, JDK 25, which nothing
