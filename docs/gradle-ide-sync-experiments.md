@@ -62,6 +62,10 @@ repo's own setting is on.)
 
 ## Dependency pre-fetching
 
+> Removed in [#451](https://github.com/kaeawc/android-build/pull/451) (the JDK 27 / Gradle 9.9 upgrade),
+> along with the other Gradle-only experiments: the task, the script and the `post-checkout` hook
+> are in [`e6f8705`](https://github.com/kaeawc/android-build/tree/e6f8705) (#424).
+
 The last sync cost that none of the above touches is the network: the first sync on a freshly
 checked-out branch still downloads whatever dependencies changed since the last one. Block's fix
 is to warm the Gradle dependency cache in the background, from a git `post-checkout` hook and on
@@ -72,9 +76,9 @@ a schedule, so the sync finds everything already on disk. This repo's version:
   each compile and runtime classpath. Declaring those as task inputs makes Gradle download them
   (and run the AAR transforms) before the action runs; project dependencies are filtered out so
   nothing compiles. It has no outputs, so it always re-resolves, which is cheap once warm.
-- [scripts/prefetch-dependencies.sh](../scripts/prefetch-dependencies.sh) runs it quietly with a
+- [scripts/prefetch-dependencies.sh](https://github.com/kaeawc/android-build/blob/e6f8705/scripts/prefetch-dependencies.sh) runs it quietly with a
   `mkdir` lock so rapid branch hops don't stack Gradle invocations.
-- [.githooks/post-checkout](../.githooks/post-checkout) runs the script in the background after
+- [.githooks/post-checkout](https://github.com/kaeawc/android-build/blob/e6f8705/.githooks/post-checkout) runs the script in the background after
   *branch* checkouts only (the `$3 = 1` contract the Artifact Swap refresh already uses), when
   `prefetch.onCheckout=true` is set in `gradle.properties` (repo or `~/.gradle`). It is opt-in and
   off by default; CI restores its dependency cache instead.
