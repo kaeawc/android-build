@@ -20,6 +20,13 @@ updates:
     registries:
       - maven-google
       - maven-central
+    groups:
+      # Krit's Gradle plugin(s) arrive in one PR. Dependabot can't group across ecosystems, so the
+      # kaeawc/krit action (github-actions below) and KRIT_VERSION in ci/install_krit.sh bump
+      # separately; ci/check_krit_versions.sh (CI's Krit job) is what keeps the three in step.
+      krit:
+        patterns:
+          - "dev.jasonpearson.krit*"
   # Bazel modules in MODULE.bazel (bazel_dep). Maven artifacts listed in MODULE.bazel mirror
   # gradle/libs.versions.toml: when a Gradle update lands, bump the same artifact there and
   # repin with bazel/scripts/repin.py (CI's Dependency Versions job checks it).
