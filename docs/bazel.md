@@ -22,7 +22,6 @@ syncs Gradle projects. Both builds read the same sources (the Gradle
 | All unit tests | `bazel test //...` |
 | One module's tests | `bazel test //data/articles:tests` |
 | One test class | `bazel test //data/articles:CacheModelsTest` |
-| AutoMobile device tests (device connected, AutoMobile daemon running) | `bazel test --config=device //app:automobile_tests` |
 | Everything CI builds | `bazel build //... && bazel test //...` |
 | Format and lint BUILD / .bzl / MODULE.bazel | `bazel run //bazel:buildifier` (CI runs `//bazel:buildifier_check`) |
 
@@ -128,7 +127,8 @@ Kotlin release, change all of these in one commit:
 ## Dependencies
 
 Maven artifacts are listed in `MODULE.bazel` and pinned in `maven_install.json`. The versions
-match `gradle/libs.versions.toml`; bump both together.
+match `gradle/libs.versions.toml`; `repin.py` bumps an artifact `MODULE.bazel` declares older than
+Gradle resolves it.
 
 **After changing artifacts, repin** (not plain `bazel run @maven//:pin`; see the alignment note
 below). CI's Dependency Versions job runs it with `--check`:
@@ -136,6 +136,15 @@ below). CI's Dependency Versions job runs it with `--check`:
 ```
 bazel/scripts/repin.py
 ```
+
+**Dependabot.** On a Dependabot pull request that changes `gradle/libs.versions.toml`, the
+Dependabot Repin workflow (`.github/workflows/dependabot-repin.yml`) runs `repin.py` and pushes
+the result to the branch as a commit GitHub signs, through the `android-build-repin` GitHub App.
+Its private key is the Dependabot secret `REPIN_APP_PRIVATE_KEY` (runs Dependabot triggers can't
+read Actions secrets). A Kotlin bump still needs the steps in "Bumping Kotlin": `repin.py` stops
+on the kotlinc hashes, and the workflow fails until someone pushes them. Once the repin commit is
+on a branch, Dependabot stops rebasing that PR itself: when another bump lands first and the lock
+files conflict, comment `@dependabot recreate`, and the workflow repins the fresh branch.
 
 Notes on how dependencies resolve differently from Gradle:
 
@@ -163,12 +172,6 @@ Notes on how dependencies resolve differently from Gradle:
   classpath.
 - **Unit tests of Android modules** run on the plain JVM against `android.jar`, like Gradle's
   local unit tests without Robolectric.
-- **AutoMobile tests** (`app/src/test/.../automobiletest`) run plans on a device through the
-  AutoMobile daemon. They only use the AutoMobile JUnit runner, which has a repository of its own
-  (`@maven_automobile`, `maven_automobile_install.json`) so its dependencies stay out of the app's
-  resolution; keep its version equal to `auto-mobile-junit-runner` in `gradle/libs.versions.toml`.
-  They're tagged `device`, so `bazel test //...` builds them without running them. With a device
-  connected and the daemon running: `bazel test --config=device //app:automobile_tests`.
 
 ## Not covered by Bazel
 
