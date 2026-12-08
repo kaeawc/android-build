@@ -145,7 +145,6 @@ fun SavedScreen(
                 )
             is SavedUiState.Loaded ->
                 if (current.bookmarks.isEmpty()) {
-                    // The saved AutoMobile plan asserts this exact text.
                     EmptyContent("No saved articles yet", Modifier.padding(contentPadding))
                 } else {
                     SavedList(
