@@ -16,7 +16,7 @@ KRIT_VERSION="0.5.0"
 KRIT_INSTALL_DIR=${KRIT_INSTALL_DIR:-"$HOME/.cache/krit/$KRIT_VERSION"}
 
 libc=""
-if [[ "$(uname -s)" == "Linux" ]] && ldd --version 2>&1 | grep -qi musl; then
+if [[ "$(uname -s)" == "Linux" ]] && grep -qi musl <<<"$(ldd --version 2>&1 || true)"; then
   libc="-musl"
 fi
 
