@@ -1,0 +1,132 @@
+name: "Dependabot Repin"
+
+# A Dependabot bump of gradle/libs.versions.toml fails "Dependency Versions" until Bazel resolves
+# the same versions (bazel/scripts/repin.py). This repins on the Dependabot branch and pushes the
+# result as a signed commit, which reruns CI. Kotlin bumps also need new kotlinc sha256s in
+# MODULE.bazel: repin.py stops and says so, and a person finishes the PR (docs/bazel.md).
+#
+# The repin job runs Gradle and Bazel with no secrets and read-only permissions; only the push job
+# holds a token, from the android-build-repin GitHub App (its key is the Dependabot secret
+# REPIN_APP_PRIVATE_KEY: runs Dependabot triggers see only Dependabot secrets), and it applies
+# just the repin's files.
+
+on:
+  pull_request:
+    paths:
+      - "gradle/libs.versions.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # The android-build-repin App's ID (not a secret). app-id, not client-id: actionlint does not
+  # know create-github-app-token v3's client-id yet, and the pre-push hook runs it.
+  REPIN_APP_ID: "6119288"
+  REPIN_FILES: >-
+    MODULE.bazel
+    maven_install.json
+    maven_jvm_test_variants_install.json
+    third_party/jvm_test_variants/BUILD.bazel
+
+jobs:
+  repin:
+    name: "Repin"
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: "zulu"
+          java-version: "27"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - uses: ./.github/actions/bazel-setup
+        with:
+          disk-cache: "false"
+
+      - name: "Repin"
+        run: python3 bazel/scripts/repin.py
+
+      - name: "Collect changes"
+        id: diff
+        run: |
+          # shellcheck disable=SC2086
+          git diff --exit-code --quiet -- $REPIN_FILES && changed=false || changed=true
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          unexpected=$(git status --porcelain | awk '{print $2}' | grep -vxF -f <(tr ' ' '\n' <<<"$REPIN_FILES") || true)
+          if [[ -n "$unexpected" ]]; then
+            echo "repin.py changed files outside REPIN_FILES:" >&2
+            echo "$unexpected" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/repin"
+          # shellcheck disable=SC2086
+          tar -cf "$RUNNER_TEMP/repin/repin.tar" $REPIN_FILES
+
+      - uses: actions/upload-artifact@v7
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: repin
+          path: ${{ runner.temp }}/repin/repin.tar
+          retention-days: 1
+
+  push:
+    name: "Push repin"
+    needs: repin
+    if: needs.repin.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: repin
+          path: ${{ runner.temp }}/repin
+
+      # The repin job ran the bumped dependencies' code, so its files are untrusted data. Only the
+      # listed files leave the archive, and the commit payload is built here, before any token is
+      # in the job: push_signed_commit.sh refuses symlinks and anything else not a regular file.
+      - name: "Build commit payload"
+        run: |
+          # shellcheck disable=SC2086
+          tar --no-same-owner --no-same-permissions -xf "$RUNNER_TEMP/repin/repin.tar" $REPIN_FILES
+          # shellcheck disable=SC2086
+          ci/push_signed_commit.sh payload "$RUNNER_TEMP/payload.json" $REPIN_FILES
+
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          app-id: ${{ env.REPIN_APP_ID }}
+          private-key: ${{ secrets.REPIN_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      - name: "Push signed commit"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          ci/push_signed_commit.sh send "$GITHUB_REPOSITORY" "$GITHUB_HEAD_REF" "$HEAD_SHA" \
+            "build(bazel): repin for $PR_TITLE" "$RUNNER_TEMP/payload.json"
