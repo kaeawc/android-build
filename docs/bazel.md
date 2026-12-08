@@ -33,7 +33,7 @@ repository root. It's git-ignored and imported by `.bazelrc`.
 
 | Path | What |
 |---|---|
-| `MODULE.bazel` | Bazel modules, JDK 27, Kotlin 2.4.21, the Android SDK, and Maven artifacts |
+| `MODULE.bazel` | Bazel modules, JDK 27, Kotlin 2.5.0, the Android SDK, and Maven artifacts |
 | `maven_install.json` | Lock file for `@maven` |
 | `bazel/defs.bzl` | Module macros: `kt_jvm_module`, `kt_android_module`, `kt_android_application`, the Bazel counterparts of `build-logic`'s convention plugins |
 | `bazel/kotlin/` | Kotlin toolchain (language 2.4, Java 25 bytecode, project-wide opt-ins) and compiler plugins (Compose, kotlinx.serialization, Metro) |
@@ -95,6 +95,27 @@ This needs a rules_kotlin that isn't released yet. `MODULE.bazel` builds rules_k
 incremental compilation pull request stack ([0xLucasMarcal/rules_kotlin#1](https://github.com/0xLucasMarcal/rules_kotlin/pull/1),
 headed for bazel-contrib/rules_kotlin) with `archive_override`, pinned to a commit. Once a
 rules_kotlin release includes it, delete the `archive_override`.
+
+### Bumping Kotlin
+
+Gradle and Bazel pin Kotlin separately, and Dependabot only bumps the Gradle side. For a new
+Kotlin release, change all of these in one commit:
+
+1. `gradle/libs.versions.toml`: `build-kotlin` (the Kotlin Gradle plugin, the Compose compiler
+   and serialization plugins), and `build-kotlin-language` if the language version moves.
+2. `MODULE.bazel`, Kotlin section: `kotlinc_version` (version, and the sha256 of
+   `kotlin-compiler-<version>.zip` from the JetBrains/kotlin GitHub release) and
+   `btapi_impl_version` (version, and the sha256 of each of its nine jars from
+   `repo1.maven.org/maven2/org/jetbrains/kotlin/<artifact>/<version>/`). Download and hash them
+   (`shasum -a 256`); bazel-contrib/rules_kotlin's `versions.bzl` lists the same hashes once it
+   upgrades.
+3. `MODULE.bazel`, `maven.install`: `kotlin-stdlib` and `kotlin-compose-compiler-plugin-embeddable`.
+4. `bazel/kotlin/BUILD.bazel`: `language_version` and `api_version`, kept equal to
+   `build-kotlin-language`. rules_kotlin only accepts versions it knows (`kotlin/internal/toolchains.bzl`
+   at the pinned commit), so a new language version may need a newer `archive_override` commit.
+5. Check that the Metro compiler plugin (`metro` in the catalog) supports the release.
+6. Run `bazel/scripts/repin.py` (it realigns `kotlin-stdlib-common` and the rest of
+   `GRADLE_ALIGNMENT`), then `bazel build //app` and `./gradlew :app:assembleDebug`.
 
 ## JDK and bytecode level
 

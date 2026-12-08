@@ -148,8 +148,9 @@ def sync_jvm_test_variants(variants, write):
 
 
 def declared_artifacts():
-    """group:artifact -> version for the artifacts MODULE.bazel lists directly."""
-    text = LIST_RE.sub("", MODULE.read_text())
+    """group:artifact -> version for the artifacts MODULE.bazel lists directly (not the generated
+    GRADLE_ALIGNMENT and JVM_TEST_VARIANTS, which a repin rewrites)."""
+    text = JVM_TEST_RE.sub("", LIST_RE.sub("", MODULE.read_text()))
     return {
         f"{group}:{artifact}": version
         for group, artifact, version in re.findall(r'"([\w.\-]+):([\w.\-]+):([\w.\-]+)"', text)

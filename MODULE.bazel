@@ -78,31 +78,32 @@ register_toolchains(
     "//bazel/jdk:toolchain_jdk_25_definition",
 )
 
-# --- Kotlin 2.4.21 ----------------------------------------------------------------------------
+# --- Kotlin 2.5.0 -----------------------------------------------------------------------------
+# Bump with build-kotlin in gradle/libs.versions.toml; see "Bumping Kotlin" in docs/bazel.md.
 
 rules_kotlin_extensions = use_extension(
     "@rules_kotlin//src/main/starlark/core/repositories:bzlmod_setup.bzl",
     "rules_kotlin_extensions",
 )
 rules_kotlin_extensions.kotlinc_version(
-    sha256 = "7cc140e76daf416a0424a5557f99afd7ca89ebd463ea1101261e3e01c33e75cd",
-    version = "2.4.21",
+    sha256 = "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27",
+    version = "2.5.0",
 )
 
 # The Build Tools API implementation the worker compiles (and compiles incrementally) with.
 # Named btapi_impl, it replaces the release the rules bundle.
 rules_kotlin_extensions.btapi_impl_version(
     name = "btapi_impl",
-    annotation_processing_sha256 = "b798fabf9adf246e3091d0e8ae06a1b3d19feee5e399e3d13b61e27871f19692",
-    build_tools_impl_sha256 = "3152b3e1fbaa4d48f3681734a2c0efc438359a48c8a3c5cac00d874670de1377",
-    compiler_sha256 = "ef19419c765e7ac8404465fa026ca8fc4dbb8a822de0fc79aa53c8dce29f1d02",
-    daemon_client_sha256 = "095903c4c4713bf91a562d226d7ba0464cf5424e76342d487deec494451ab29b",
-    jvm_abi_gen_sha256 = "e8ef7a82bc2df9c140d204fc0362f59b0e6df51c0406fb7360d18312da3be1cf",
-    reflect_sha256 = "7c9e8bda3cafa85b65692065acd22578b2843292b4e4baa8361bdc9175746e88",
-    script_runtime_sha256 = "a658cf5902a1525a06c264a5e42b437e97a6679ddeef8ca641246f270cf6a013",
-    stdlib_sha256 = "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
-    tooling_core_sha256 = "5fc5db083803232857408ed5c25bcc307c703b04bdef6cb2c34ebf4db611a622",
-    version = "2.4.21",
+    annotation_processing_sha256 = "fccf95e531a595c656222ebea9ad35219551c28efbdcdf92bf2eaf3a544f1b55",
+    build_tools_impl_sha256 = "8cc03d8c0021b0794f5b8f4d383081bb9f9a8b0b9b7cdd5de9430a822de4317e",
+    compiler_sha256 = "16f389272d6bfd2a02dde9b2f5b99048de8a55ffa03877accb45ec46fba15b81",
+    daemon_client_sha256 = "08e9ecbf0a46fd02a8e6936d63ec07dead9603c516fbf3658a207e8626666e47",
+    jvm_abi_gen_sha256 = "0a47da865c8597feb66eec64b0fbfa596384f4db806ae00f7667aa92c7407639",
+    reflect_sha256 = "ab765c9368e133d98b6de21f90c629248733b1a844147d0631321e4a79d8ca75",
+    script_runtime_sha256 = "a990932c6a7e24c06da8138f1641366f3ccf6b767c79a703c893e4d198789e21",
+    stdlib_sha256 = "6163cdd7e635d01bf9f0329f9b4e7f67bb46454497c235e82d129fee470183a7",
+    tooling_core_sha256 = "4dc5ec54a924c0d66d6f918e67aa28a569275a64cdfdaab11061c9eb9bb16b67",
+    version = "2.5.0",
 )
 use_repo(rules_kotlin_extensions, "btapi_impl", "com_github_google_ksp", "com_github_jetbrains_kotlin", "com_github_jetbrains_kotlin_git", "com_github_pinterest_ktlint", "jarjar", "kotlin_build_tools_api", "kotlinx_coroutines_core_jvm", "kotlinx_serialization_core_jvm", "kotlinx_serialization_json", "kotlinx_serialization_json_jvm")
 
@@ -151,7 +152,9 @@ GRADLE_ALIGNMENT = [
     "androidx.collection:collection-ktx:1.7.0",
     "androidx.compose.material3.adaptive:adaptive-android:1.3.0",
     "androidx.compose.runtime:runtime-annotation-android:1.13.0",
-    "androidx.compose.ui:ui-test-junit4-android:1.13.0",
+    "androidx.compose.ui:ui-test:1.13.1",
+    "androidx.compose.ui:ui-test-android:1.13.1",
+    "androidx.compose.ui:ui-test-junit4-android:1.13.1",
     "androidx.core:core:1.19.1",
     "androidx.datastore:datastore:1.3.0",
     "androidx.datastore:datastore-core:1.3.0",
@@ -221,7 +224,7 @@ GRADLE_ALIGNMENT = [
     "org.jetbrains.compose.ui:ui-unit-android:1.12.2",
     "org.jetbrains.compose.ui:ui-util:1.12.2",
     "org.jetbrains.compose.ui:ui-util-android:1.12.2",
-    "org.jetbrains.kotlin:kotlin-stdlib-common:2.4.21",
+    "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0",
     "org.jetbrains.kotlinx:kotlinx-datetime:0.8.0",
     "org.jetbrains:annotations:23.0.0",
 ]
@@ -233,7 +236,7 @@ maven.install(
     aar_import_bzl_label = "@rules_android//rules:rules.bzl",
     artifacts = [
         # Kotlin
-        "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
+        "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
         "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0",
@@ -284,12 +287,12 @@ maven.install(
         "io.coil-kt.coil3:coil-compose-android:3.6.3",
         "io.coil-kt.coil3:coil-network-okhttp-android:3.6.3",
         "io.coil-kt.coil3:coil-svg-android:3.6.3",
-        "dev.chrisbanes.haze:haze-android:2.1.0",
-        "dev.chrisbanes.haze:haze-blur-android:2.1.0",
-        "dev.chrisbanes.haze:haze-blur-materials-android:2.1.0",
+        "dev.chrisbanes.haze:haze-android:2.2.0",
+        "dev.chrisbanes.haze:haze-blur-android:2.2.0",
+        "dev.chrisbanes.haze:haze-blur-materials-android:2.2.0",
 
         # Compiler plugins
-        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21",
+        "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
         "dev.zacsweers.metro:compiler:1.6.0",
 
         # Build tools: a newer ASM for rules_android's desugarer (see the overrides below).
@@ -304,7 +307,7 @@ maven.install(
         "androidx.test.ext:junit:1.3.0",
         "androidx.test.espresso:espresso-core:3.7.0",
     ] + GRADLE_ALIGNMENT,
-    boms = ["androidx.compose:compose-bom:2026.11.01"],
+    boms = ["androidx.compose:compose-bom:2026.12.00"],
     excluded_artifacts = [
         # Everything uses okhttp-android (see //third_party/okhttp); the root artifact is the
         # JVM variant under another name.
@@ -370,7 +373,7 @@ GRADLE_VARIANTS = {
 # -jvm variant; here //third_party/jvm_test_variants puts these jars, fetched without their
 # dependencies, first on every unit test's runtime classpath. Generated by bazel/scripts/repin.py.
 JVM_TEST_VARIANTS = [
-    "androidx.compose.runtime:runtime-annotation-jvm:1.13.0",
+    "androidx.compose.runtime:runtime-annotation-jvm:1.13.1",
     "androidx.datastore:datastore-core-jvm:1.3.0",
     "androidx.datastore:datastore-preferences-core-jvm:1.3.0",
     "androidx.window:window-core-jvm:1.5.0",

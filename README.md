@@ -33,7 +33,7 @@ features with your own; the build, module structure and CI are the template.
 
 | | |
 |---|---|
-| Language & UI | Kotlin 2.4.21 (language 2.4), Jetpack Compose (BOM 2026.11.01), Material 3, [Haze](https://github.com/chrisbanes/haze) blur |
+| Language & UI | Kotlin 2.5.0 (language 2.4), Jetpack Compose (BOM 2026.12.00), Material 3, [Haze](https://github.com/chrisbanes/haze) blur |
 | Architecture | Navigation 3, ViewModels, [Metro](https://github.com/ZacSweers/metro) compile-time DI, coroutines/Flow |
 | Data | Retrofit 3 + kotlinx.serialization, OkHttp 5, DataStore, Coil 3, Glance widgets |
 | Build | Bazel 9.3 (rules_android, rules_kotlin with incremental compilation, rules_jvm_external) for the CLI and CI; Gradle 9.9 / AGP 9.5 with convention plugins for Android Studio |
