@@ -90,8 +90,8 @@
     "dev.chrisbanes.haze:haze-android": -1431661386,
     "dev.chrisbanes.haze:haze-blur-android": -902110816,
     "dev.chrisbanes.haze:haze-blur-materials-android": -1958768671,
-    "dev.zacsweers.metro:compiler": -499043520,
-    "dev.zacsweers.metro:runtime-jvm": -2023315831,
+    "dev.zacsweers.metro:compiler": 1988469313,
+    "dev.zacsweers.metro:runtime-jvm": 464197002,
     "io.coil-kt.coil3:coil-compose-android": 1918499968,
     "io.coil-kt.coil3:coil-network-okhttp-android": 1144898135,
     "io.coil-kt.coil3:coil-svg-android": 721929682,
@@ -330,8 +330,8 @@
     "dev.chrisbanes.haze:haze-blur-android:aar": 184218919,
     "dev.chrisbanes.haze:haze-blur-materials-android:aar": -1311808602,
     "dev.chrisbanes.haze:haze-utils-android:aar": -140758605,
-    "dev.zacsweers.metro:compiler": 1238588426,
-    "dev.zacsweers.metro:runtime-jvm": -2032438634,
+    "dev.zacsweers.metro:compiler": -276806042,
+    "dev.zacsweers.metro:runtime-jvm": -1536137262,
     "io.coil-kt.coil3:coil-android:aar": 1754418182,
     "io.coil-kt.coil3:coil-compose-android:aar": 1906639749,
     "io.coil-kt.coil3:coil-compose-core-android:aar": -1691865608,
@@ -1504,15 +1504,15 @@
     },
     "dev.zacsweers.metro:compiler": {
       "shasums": {
-        "jar": "2045042c4f1e7d1c9905bf269832af884d565d8f32468ddd8a9fddf218e54a6d"
+        "jar": "d203f6f6e4a8e9ddb4fbc27572211a598c4005c2a0859c22fc9ae97aee6c8ef7"
       },
-      "version": "1.6.0"
+      "version": "1.6.1"
     },
     "dev.zacsweers.metro:runtime-jvm": {
       "shasums": {
-        "jar": "61ff284fc4af59025952080b2404187250b09994b9968f81a12070815d8d9fd5"
+        "jar": "4524db419f5233e4bb2bf33fb89ffc2d0c037a3bb41665e6f2821ab369035fbb"
       },
-      "version": "1.6.0"
+      "version": "1.6.1"
     },
     "io.coil-kt.coil3:coil-android:aar": {
       "shasums": {
@@ -4748,7 +4748,6 @@
       "dev.chrisbanes.haze"
     ],
     "dev.zacsweers.metro:compiler": [
-      "_COROUTINE",
       "com.github.ajalt.colormath",
       "com.github.ajalt.colormath.internal",
       "com.github.ajalt.colormath.model",
@@ -4763,10 +4762,10 @@
       "dev.zacsweers.metro.compiler.compat.k240_dev_2124",
       "dev.zacsweers.metro.compiler.compat.k2420",
       "dev.zacsweers.metro.compiler.compat.k2420_dev_6138",
-      "dev.zacsweers.metro.compiler.compat.k250_dev_10106",
+      "dev.zacsweers.metro.compiler.compat.k250",
       "dev.zacsweers.metro.compiler.compat.k250_dev_6460",
       "dev.zacsweers.metro.compiler.compat.k250_dev_7307",
-      "dev.zacsweers.metro.compiler.compat.k2520_dev_4223",
+      "dev.zacsweers.metro.compiler.compat.k2520_dev_6103",
       "dev.zacsweers.metro.compiler.diagnostics",
       "dev.zacsweers.metro.compiler.diagnostics.render",
       "dev.zacsweers.metro.compiler.fir",
@@ -4779,7 +4778,6 @@
       "dev.zacsweers.metro.compiler.hilt",
       "dev.zacsweers.metro.compiler.internal",
       "dev.zacsweers.metro.compiler.ir",
-      "dev.zacsweers.metro.compiler.ir.cache",
       "dev.zacsweers.metro.compiler.ir.graph",
       "dev.zacsweers.metro.compiler.ir.graph.expressions",
       "dev.zacsweers.metro.compiler.ir.graph.reporting",
@@ -4818,12 +4816,6 @@
       "dev.zacsweers.metro.compiler.symbols",
       "dev.zacsweers.metro.compiler.tracing",
       "kotlinx.coroutines",
-      "kotlinx.coroutines.channels",
-      "kotlinx.coroutines.internal",
-      "kotlinx.coroutines.intrinsics",
-      "kotlinx.coroutines.scheduling",
-      "kotlinx.coroutines.selects",
-      "kotlinx.coroutines.sync",
       "metro.hints"
     ],
     "dev.zacsweers.metro:runtime-jvm": [
@@ -5395,10 +5387,10 @@
         "dev.zacsweers.metro.compiler.compat.k240_dev_2124.CompatContextImpl$Factory",
         "dev.zacsweers.metro.compiler.compat.k2420.CompatContextImpl$Factory",
         "dev.zacsweers.metro.compiler.compat.k2420_dev_6138.CompatContextImpl$Factory",
-        "dev.zacsweers.metro.compiler.compat.k250_dev_10106.CompatContextImpl$Factory",
+        "dev.zacsweers.metro.compiler.compat.k250.CompatContextImpl$Factory",
         "dev.zacsweers.metro.compiler.compat.k250_dev_6460.CompatContextImpl$Factory",
         "dev.zacsweers.metro.compiler.compat.k250_dev_7307.CompatContextImpl$Factory",
-        "dev.zacsweers.metro.compiler.compat.k2520_dev_4223.CompatContextImpl$Factory"
+        "dev.zacsweers.metro.compiler.compat.k2520_dev_6103.CompatContextImpl$Factory"
       ],
       "org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor": [
         "dev.zacsweers.metro.compiler.MetroCommandLineProcessor"

@@ -246,7 +246,7 @@ maven.install(
         "org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0",
 
         # Metro (DI) runtime; the compiler plugin is below.
-        "dev.zacsweers.metro:runtime-jvm:1.6.0",
+        "dev.zacsweers.metro:runtime-jvm:1.6.1",
 
         # Network
         "com.squareup.retrofit2:retrofit:3.0.0",
@@ -293,7 +293,7 @@ maven.install(
 
         # Compiler plugins
         "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
-        "dev.zacsweers.metro:compiler:1.6.0",
+        "dev.zacsweers.metro:compiler:1.6.1",
 
         # Build tools: a newer ASM for rules_android's desugarer (see the overrides below).
         "org.ow2.asm:asm:9.11.1",
