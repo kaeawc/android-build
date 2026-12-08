@@ -7,6 +7,8 @@
 #   XML          well-formed XML
 #   buildifier   BUILD / .bzl / MODULE.bazel files, when any changed
 #   actionlint   workflows and actions, when any changed
+#   Krit versions  settings.gradle.kts, commit.yml and ci/install_krit.sh pin the same Krit, when
+#                any of them changed
 #
 # A check whose tool isn't installed is skipped with a note; CI still runs it. The checks read the
 # working tree. Skip them for one push with `git push --no-verify`.
@@ -87,6 +89,10 @@ if changed_matching '(^|/)(BUILD\.bazel|MODULE\.bazel)$|\.bzl$'; then
   else
     skipped+=("buildifier (bazel not installed)")
   fi
+fi
+
+if changed_matching '^(settings\.gradle\.kts|\.github/workflows/commit\.yml|ci/install_krit\.sh|ci/check_krit_versions\.sh)$'; then
+  run krit-versions ci/check_krit_versions.sh
 fi
 
 if changed_matching '^\.github/(workflows|actions)/'; then
