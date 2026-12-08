@@ -104,11 +104,15 @@ jobs:
           name: repin
           path: ${{ runner.temp }}/repin
 
-      # Only the listed files leave the archive, so the token never commits anything else.
-      - name: "Apply repin"
+      # The repin job ran the bumped dependencies' code, so its files are untrusted data. Only the
+      # listed files leave the archive, and the commit payload is built here, before any token is
+      # in the job: push_signed_commit.sh refuses symlinks and anything else not a regular file.
+      - name: "Build commit payload"
         run: |
           # shellcheck disable=SC2086
-          tar -xf "$RUNNER_TEMP/repin/repin.tar" $REPIN_FILES
+          tar --no-same-owner --no-same-permissions -xf "$RUNNER_TEMP/repin/repin.tar" $REPIN_FILES
+          # shellcheck disable=SC2086
+          ci/push_signed_commit.sh payload "$RUNNER_TEMP/payload.json" $REPIN_FILES
 
       - uses: actions/create-github-app-token@v3
         id: app-token
@@ -124,6 +128,5 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          # shellcheck disable=SC2086
-          ci/push_signed_commit.sh "$GITHUB_REPOSITORY" "$GITHUB_HEAD_REF" "$HEAD_SHA" \
-            "build(bazel): repin for $PR_TITLE" $REPIN_FILES
+          ci/push_signed_commit.sh send "$GITHUB_REPOSITORY" "$GITHUB_HEAD_REF" "$HEAD_SHA" \
+            "build(bazel): repin for $PR_TITLE" "$RUNNER_TEMP/payload.json"

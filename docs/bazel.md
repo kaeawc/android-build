@@ -143,7 +143,9 @@ Dependabot Repin workflow (`.github/workflows/dependabot-repin.yml`) runs `repin
 the result to the branch as a commit GitHub signs, through the `android-build-repin` GitHub App.
 Its private key is the Dependabot secret `REPIN_APP_PRIVATE_KEY` (runs Dependabot triggers can't
 read Actions secrets). A Kotlin bump still needs the steps in "Bumping Kotlin": `repin.py` stops
-on the kotlinc hashes, and the workflow fails until someone pushes them.
+on the kotlinc hashes, and the workflow fails until someone pushes them. Once the repin commit is
+on a branch, Dependabot stops rebasing that PR itself: when another bump lands first and the lock
+files conflict, comment `@dependabot recreate`, and the workflow repins the fresh branch.
 
 Notes on how dependencies resolve differently from Gradle:
 

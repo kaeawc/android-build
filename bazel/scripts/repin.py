@@ -162,17 +162,18 @@ def declared_artifacts():
     }
 
 
-def update_declared(drift):
+def update_declared(drift, gradle):
     """Bumps artifacts MODULE.bazel declares to the version Gradle resolves (a Gradle-only
     Dependabot update leaves them behind), and the artifacts of the same group declared at the
-    same version: Gradle's app report doesn't list compiler plugins such as Metro's."""
+    same version that Gradle doesn't resolve: its app report doesn't list compiler plugins such as
+    Metro's. An artifact Gradle does resolve keeps its own version."""
     text = MODULE.read_text()
-    bumps = {}
+    bumps = dict(drift)
     for coords, (version, wanted) in drift.items():
         group = coords.split(":")[0]
         for other, declared in declared_artifacts().items():
-            if other.split(":")[0] == group and declared == version:
-                bumps[other] = (version, wanted)
+            if other.split(":")[0] == group and declared == version and gradle_version_for(other, gradle) is None:
+                bumps.setdefault(other, (version, wanted))
     for coords, (version, wanted) in sorted(bumps.items()):
         print(f"Updating MODULE.bazel: {coords} {version} -> {wanted}")
         text = text.replace(f'"{coords}:{version}"', f'"{coords}:{wanted}"')
@@ -299,7 +300,7 @@ def main():
     if drift and args.check:
         return 1
     if drift:
-        update_declared(drift)
+        update_declared(drift, gradle)
         declared = declared_artifacts()
     kotlin = kotlin_toolchain_drift()
     if kotlin:
