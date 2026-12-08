@@ -43,14 +43,17 @@ bazel_dep(name = "rules_kotlin", version = "2.4.21")
 
 bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = True)
 
-# Kotlin incremental compilation through the Build Tools API isn't in a tagged rules_kotlin
-# release yet. Until it is, build rules_kotlin from the incremental compilation stack
-# (bazel-contrib/rules_kotlin PRs via 0xLucasMarcal/rules_kotlin#1).
-_RULES_KOTLIN_COMMIT = "de1b3043036e31c97f121b41e2cdf57c16c42a3d"
+# Kotlin incremental compilation through the Build Tools API isn't in a rules_kotlin release yet:
+# 2.5.0 has the Build Tools API compilation and the per-source jdeps (#1799) it builds on, but not
+# the worker's incremental compilation. Until a release does, build rules_kotlin from
+# 0xLucasMarcal/rules_kotlin#1: one commit on bazel-contrib/rules_kotlin master of 2026-12-01.
+# Its toolchain accepts language versions up to 2.4 (bazel/kotlin/BUILD.bazel). #477 tracks
+# dropping this override.
+_RULES_KOTLIN_COMMIT = "0ceecb7cbdcd9b4e6574937afe10aac86fc8d401"
 
 archive_override(
     module_name = "rules_kotlin",
-    integrity = "sha256-qP7byx5muysVK298i+OoQadBhC4N+SZhvLtqTjhq8a4=",
+    integrity = "sha256-baARCwaKdwTs7tHpfR6XLSHvUnQRIoC4pb3RShmyFNA=",
     strip_prefix = "rules_kotlin-%s" % _RULES_KOTLIN_COMMIT,
     urls = ["https://github.com/0xLucasMarcal/rules_kotlin/archive/%s.tar.gz" % _RULES_KOTLIN_COMMIT],
 )

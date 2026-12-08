@@ -90,10 +90,14 @@ bazel build --config=ic-summary //feature/photography
 Worker flags aren't part of action keys, so incremental and clean builds share disk and remote
 cache entries. CI compiles each target once, so it never creates incremental state.
 
-This needs a rules_kotlin that isn't released yet. `MODULE.bazel` builds rules_kotlin from the
-incremental compilation pull request stack ([0xLucasMarcal/rules_kotlin#1](https://github.com/0xLucasMarcal/rules_kotlin/pull/1),
-headed for bazel-contrib/rules_kotlin) with `archive_override`, pinned to a commit. Once a
-rules_kotlin release includes it, delete the `archive_override`.
+No rules_kotlin release compiles incrementally yet. 2.5.0 has the Build Tools API compilation and
+the per-source jdeps ([#1799](https://github.com/bazel-contrib/rules_kotlin/pull/1799)) it needs, but
+not the worker's incremental compilation, which is
+[0xLucasMarcal/rules_kotlin#1](https://github.com/0xLucasMarcal/rules_kotlin/pull/1): one commit on
+bazel-contrib/rules_kotlin master of 2026-12-01. `MODULE.bazel` builds rules_kotlin from that
+commit with `archive_override`. The 2.5.0 release can't take it as a patch: it ships the worker
+prebuilt (`rules_kotlin.jar`). Once a release includes it, delete the `archive_override` and move
+`language_version` to 2.5 (#477).
 
 ### Bumping Kotlin
 
