@@ -208,8 +208,14 @@ jobs:
       - name: "Export the Gradle model"
         run: ./gradlew kritExportModel
 
+      # Krit's version is pinned here, in settings.gradle.kts and in ci/install_krit.sh; Dependabot
+      # bumps the first two in separate PRs, so this fails when they drift apart.
+      - name: "Krit versions agree"
+        run: ci/check_krit_versions.sh
+
       # The release this action is pinned to, checksum-verified, with the binary cached; Dependabot
-      # bumps the action and the CLI together.
+      # bumps the action and the CLI together. ci/check_krit_versions.sh keeps it in step with
+      # settings.gradle.kts and ci/install_krit.sh.
       - name: "Install Krit"
         id: krit
         uses: kaeawc/krit@v0.5.0

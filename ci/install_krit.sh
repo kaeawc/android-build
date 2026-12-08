@@ -5,7 +5,8 @@
 #
 # CI installs Krit with the kaeawc/krit action instead (.github/workflows/commit.yml); this script
 # is for local runs. Keep KRIT_VERSION in step with that action and with the
-# dev.jasonpearson.krit.settings plugin in settings.gradle.kts. To update: bump all three, replace
+# dev.jasonpearson.krit.settings plugin in settings.gradle.kts; ci/check_krit_versions.sh (CI, and
+# pre-push when one of the three changes) fails when they differ. To update: bump all three, replace
 # the checksums below with the release's checksums.txt entries, and regenerate the baseline
 # (ci/validate_krit.sh --update-baseline): its entries include each finding's message, which can
 # change between releases.
@@ -16,7 +17,7 @@ KRIT_VERSION="0.5.0"
 KRIT_INSTALL_DIR=${KRIT_INSTALL_DIR:-"$HOME/.cache/krit/$KRIT_VERSION"}
 
 libc=""
-if [[ "$(uname -s)" == "Linux" ]] && ldd --version 2>&1 | grep -qi musl; then
+if [[ "$(uname -s)" == "Linux" ]] && grep -qi musl <<<"$(ldd --version 2>&1 || true)"; then
   libc="-musl"
 fi
 

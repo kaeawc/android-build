@@ -42,7 +42,8 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     // Krit (krit.yml) on every module. CI runs its kritExportModel task: each module's source
     // sets, compile classpath and Kotlin compiler plugins, which Krit's FIR checks compile
-    // against. Keep the version in step with kaeawc/krit in .github/workflows/commit.yml.
+    // against. Keep the version in step with kaeawc/krit in .github/workflows/commit.yml and
+    // KRIT_VERSION in ci/install_krit.sh; ci/check_krit_versions.sh (CI) fails when they differ.
     id("dev.jasonpearson.krit.settings") version "0.5.0"
 }
 
