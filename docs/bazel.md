@@ -128,7 +128,8 @@ Kotlin release, change all of these in one commit:
 ## Dependencies
 
 Maven artifacts are listed in `MODULE.bazel` and pinned in `maven_install.json`. The versions
-match `gradle/libs.versions.toml`; bump both together.
+match `gradle/libs.versions.toml`; `repin.py` bumps an artifact `MODULE.bazel` declares older than
+Gradle resolves it.
 
 **After changing artifacts, repin** (not plain `bazel run @maven//:pin`; see the alignment note
 below). CI's Dependency Versions job runs it with `--check`:
@@ -136,6 +137,13 @@ below). CI's Dependency Versions job runs it with `--check`:
 ```
 bazel/scripts/repin.py
 ```
+
+**Dependabot.** On a Dependabot pull request that changes `gradle/libs.versions.toml`, the
+Dependabot Repin workflow (`.github/workflows/dependabot-repin.yml`) runs `repin.py` and pushes
+the result to the branch as a commit GitHub signs, through the `android-build-repin` GitHub App.
+Its private key is the Dependabot secret `REPIN_APP_PRIVATE_KEY` (runs Dependabot triggers can't
+read Actions secrets). A Kotlin bump still needs the steps in "Bumping Kotlin": `repin.py` stops
+on the kotlinc hashes, and the workflow fails until someone pushes them.
 
 Notes on how dependencies resolve differently from Gradle:
 

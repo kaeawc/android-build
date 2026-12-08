@@ -28,8 +28,8 @@ updates:
         patterns:
           - "dev.jasonpearson.krit*"
   # Bazel modules in MODULE.bazel (bazel_dep). Maven artifacts listed in MODULE.bazel mirror
-  # gradle/libs.versions.toml: when a Gradle update lands, bump the same artifact there and
-  # repin with bazel/scripts/repin.py (CI's Dependency Versions job checks it).
+  # gradle/libs.versions.toml: the Dependabot Repin workflow bumps them and repins a Gradle
+  # update's branch with bazel/scripts/repin.py (CI's Dependency Versions job checks it).
   - package-ecosystem: "bazel"
     directory: "/"
     target-branch: "main"
