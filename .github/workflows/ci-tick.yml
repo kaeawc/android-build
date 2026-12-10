@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       issues: write
-      pull-requests: read
+      pull-requests: write # labelling a pull request (issues API) needs it; issues: write alone is a 403
     steps:
       - name: Re-add cloud-tick to the run's open pull requests
         env:
