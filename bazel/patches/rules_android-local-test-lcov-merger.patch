@@ -1,0 +1,18 @@
+--- a/rules/android_local_test/attrs.bzl
++++ b/rules/android_local_test/attrs.bzl
+@@ -229,6 +229,15 @@
+             _flags = attr.label(
+                 default = "//rules/flags",
+             ),
++            # Bazel turns a test's coverage output into coverage.dat with the test rule's
++            # _lcov_merger, as for java_test; without it the report is empty.
++            _lcov_merger = attr.label(
++                cfg = "exec",
++                default = configuration_field(
++                    fragment = "coverage",
++                    name = "output_generator",
++                ),
++            ),
+             _java_toolchain = attr.label(
+                 default = Label("//tools/jdk:current_java_toolchain"),
+             ),

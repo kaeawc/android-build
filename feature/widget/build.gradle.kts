@@ -35,4 +35,5 @@ dependencies {
     implementation(libs.glance.material3)
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 }
