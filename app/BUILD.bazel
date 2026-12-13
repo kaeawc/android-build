@@ -28,6 +28,7 @@ kt_android_application(
         "//client/ghost",
         "//client/github",
         "//core/di",
+        "//core/nativehash",
         "//core/network",
         "//data/about",
         "//data/articles",

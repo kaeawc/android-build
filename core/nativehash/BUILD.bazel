@@ -1,0 +1,23 @@
+load("//bazel:defs.bzl", "kt_android_module")
+load("//bazel/ndk:defs.bzl", "android_jni_library", "native_debug_symbols")
+
+# libnativehash.so, for System.loadLibrary("nativehash") in NativeHasher.
+android_jni_library(
+    name = "jni",
+    srcs = ["src/main/cpp/nativehash.cc"],
+    hdrs = ["src/main/cpp/fnv1a.h"],
+    custom_package = "dev.jasonpearson.android.core.nativehash.jni",
+    lib_name = "nativehash",
+)
+
+kt_android_module(
+    custom_package = "dev.jasonpearson.android.core.nativehash",
+    exports = [":jni"],
+)
+
+# The unstripped libnativehash.so of each ABI:
+#   bazel build --config=release //core/nativehash:native_debug_symbols
+native_debug_symbols(
+    name = "native_debug_symbols",
+    libraries = [":jni_so"],
+)

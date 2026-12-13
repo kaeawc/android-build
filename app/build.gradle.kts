@@ -116,6 +116,7 @@ dependencies {
     implementation(projects.client.ghost)
     implementation(projects.client.github)
     implementation(projects.core.di)
+    implementation(projects.core.nativehash)
     implementation(projects.core.network)
     implementation(projects.data.about)
     implementation(projects.data.articles)

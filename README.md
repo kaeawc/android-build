@@ -73,7 +73,8 @@ core       -> core
 ## Building and testing
 
 **Requirements:** [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`, and an
-Android SDK in `$ANDROID_HOME` with `platforms;android-37.2` and `build-tools;37.0.0`. Bazel
+Android SDK in `$ANDROID_HOME` with `platforms;android-37.2` and `build-tools;37.0.0`, and for the
+APK's native code an NDK r28+ in `$ANDROID_NDK_HOME` (`ndk;29.0.14206865`). Bazel
 downloads its own JDK 27. Android Studio (Gradle) also uses JDK 27 and downloads it if missing.
 
 | What | Command |

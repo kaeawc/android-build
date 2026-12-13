@@ -438,6 +438,10 @@ jobs:
           cp bazel-bin/app/app.apk out/app-debug.apk
           cp bazel-bin/app/instrumentation_tests_apk.apk out/app-debug-androidTest.apk
 
+      # Each ABI of --android_platforms (.bazelrc) packaged, 16 KB aligned in the zip and the ELF.
+      - name: "Check the APK's native libraries"
+        run: ci/check_apk_native_libs.sh out/app-debug.apk libnativehash.so arm64-v8a x86_64
+
       - name: "Store APK"
         uses: actions/upload-artifact@v7
         with:

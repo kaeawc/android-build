@@ -152,6 +152,8 @@
     "https://bcr.bazel.build/modules/rules_android/0.8.1/MODULE.bazel": "1870a20db4ac1a8d93aed2edab2615cc13dbbc0c0f2131339ab251c1a58809bf",
     "https://bcr.bazel.build/modules/rules_android/0.8.2/MODULE.bazel": "56806209c0995aebc213fcf9e312bbf43188f1540b92b362d2e9d923ec0405c7",
     "https://bcr.bazel.build/modules/rules_android/0.8.2/source.json": "afa0dc505b35603b052db2215b5ad23ec89f6c85cc0cea14b8930645f9717aee",
+    "https://bcr.bazel.build/modules/rules_android_ndk/0.1.5/MODULE.bazel": "ab43d418846060de6396e3f1b515a692e945bcd92a9d4541fddcddc8589004ce",
+    "https://bcr.bazel.build/modules/rules_android_ndk/0.1.5/source.json": "2950fc77b8e1f1e3874c4e073776f2258ce46926b43c236620c93517fd2e5865",
     "https://bcr.bazel.build/modules/rules_apple/3.16.0/MODULE.bazel": "0d1caf0b8375942ce98ea944be754a18874041e4e0459401d925577624d3a54a",
     "https://bcr.bazel.build/modules/rules_apple/4.1.0/MODULE.bazel": "76e10fd4a48038d3fc7c5dc6e63b7063bbf5304a2e3bd42edda6ec660eebea68",
     "https://bcr.bazel.build/modules/rules_cc/0.0.1/MODULE.bazel": "cb2aa0747f84c6c3a78dad4e2049c154f08ab9d166b1273835a8174940365647",

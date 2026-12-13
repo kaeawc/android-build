@@ -1,5 +1,5 @@
 name: "Bazel setup"
-description: "Installs the Android SDK packages the Bazel build needs and Bazelisk, and restores the repository cache, the Go repositories and the disk cache main saved."
+description: "Installs the Android SDK and NDK packages the Bazel build needs and Bazelisk, and restores the repository cache, the Go repositories and the disk cache main saved."
 
 inputs:
   disk-cache:
@@ -10,19 +10,24 @@ inputs:
 runs:
   using: "composite"
   steps:
-    # The runner image's SDK lacks the minor platform (compileSdk 37.2) and build-tools 37. The
-    # download (~9 s) runs in the background while the caches restore; the last step waits for it.
+    # The runner image's SDK lacks the minor platform (compileSdk 37.2) and build-tools 37, and
+    # its NDKs may not include the pinned one (r29; //bazel/ndk reads $ANDROID_NDK_HOME, Gradle
+    # core/nativehash's ndkVersion). The download runs in the background while the caches
+    # restore; the last step waits for it.
     - name: "Install Android SDK packages (in the background)"
       shell: bash
+      env:
+        NDK_VERSION: "29.0.14206865"
       run: |
         sdk_log="$RUNNER_TEMP/sdkmanager.log"
         echo "SDKMANAGER_LOG=$sdk_log" >> "$GITHUB_ENV"
+        echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
         nohup bash -c '
           # `yes` exits on SIGPIPE once sdkmanager stops reading.
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null &&
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" "ndk;$1"
           echo $? > "$0.exit"
-        ' "$sdk_log" > "$sdk_log" 2>&1 &
+        ' "$sdk_log" "$NDK_VERSION" > "$sdk_log" 2>&1 &
 
     # Bazelisk reads .bazelversion. Its cache is saved only from main.
     - uses: bazel-contrib/setup-bazel@0.19.2

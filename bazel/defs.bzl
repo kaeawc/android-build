@@ -15,7 +15,7 @@ resources and merged manifest, and run offline on //bazel/robolectric's framewor
 """
 
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
-load("@rules_android//android:rules.bzl", "android_binary", "android_local_test")
+load("@rules_android//android:rules.bzl", "android_binary", "android_library", "android_local_test")
 load("@rules_java//java:defs.bzl", "java_test")
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
@@ -343,6 +343,25 @@ def kt_android_application(
         deps = deps,
         visibility = ["//visibility:private"],
     )
+
+    # Native libraries are stored uncompressed and 16 KB aligned (zipalign -P 16) and load from
+    # the APK, as AGP packages them for minSdk 23+ (it adds the same manifest attribute).
+    write_file(
+        name = "native_libs_manifest",
+        out = "native_libs/AndroidManifest.xml",
+        content = [
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="%s.nativelibs">' % custom_package,
+            '    <application android:extractNativeLibs="false" />',
+            "</manifest>",
+        ],
+    )
+    android_library(
+        name = "native_libs_packaging",
+        custom_package = custom_package + ".nativelibs",
+        manifest = ":native_libs_manifest",
+        exports_manifest = 1,
+        visibility = ["//visibility:private"],
+    )
     manifest_values = {
         "applicationId": application_id,
         "minSdkVersion": str(min_sdk),
@@ -364,7 +383,8 @@ def kt_android_application(
             "//bazel/config:release": 1,
             "//conditions:default": 0,
         }),
-        deps = [":lib"],
+        nocompress_extensions = [".so"],
+        deps = [":lib", ":native_libs_packaging"],
     )
     _unit_tests(
         ":lib",

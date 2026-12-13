@@ -9,6 +9,9 @@ syncs Gradle projects. Both builds read the same sources (the Gradle
 
 - [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. It reads `.bazelversion` (Bazel 9.3.3).
 - An Android SDK in `$ANDROID_HOME` with `platforms;android-37.2` and `build-tools;37.0.0`.
+- An Android NDK r28+ in `$ANDROID_NDK_HOME` for the APK's native code (`ndk;29.0.14206865`, the
+  version CI installs). Builds that don't package the APK, such as one module's tests or
+  `bazel test --build_tests_only //...`, run without it.
 - No JDK: Bazel downloads Temurin 27 itself (`//bazel/jdk`).
 
 ## Commands
@@ -17,6 +20,8 @@ syncs Gradle projects. Both builds read the same sources (the Gradle
 |---|---|
 | Debug APK | `bazel build //app` → `bazel-bin/app/app.apk` |
 | Release APK (R8, resource shrinking, `BuildConfig.DEBUG = false`) | `bazel build -c opt //app` |
+| Release APK with every ABI (arm64-v8a, armeabi-v7a, x86_64) | `bazel build --config=release //app` |
+| Unstripped native libraries of a release (crash symbolication) | `bazel build --config=release //core/nativehash:native_debug_symbols` |
 | Install on a device | `bazel mobile-install //app` or `adb install bazel-bin/app/app.apk` |
 | Instrumentation test APK | `bazel build //app:instrumentation_tests_apk` |
 | All unit tests | `bazel test //...` |
@@ -38,6 +43,8 @@ repository root. It's git-ignored and imported by `.bazelrc`.
 | `maven_install.json` | Lock file for `@maven` |
 | `bazel/defs.bzl` | Module macros: `kt_jvm_module`, `kt_android_module`, `kt_android_application`, the Bazel counterparts of `build-logic`'s convention plugins |
 | `bazel/kotlin/` | Kotlin toolchain (language 2.4, Java 25 bytecode, project-wide opt-ins) and compiler plugins (Compose, kotlinx.serialization, Metro) |
+| `bazel/ndk/` | The NDK toolchain (`extensions.bzl`) and `android_jni_library` / `native_debug_symbols` (`defs.bzl`) |
+| `bazel/platforms/` | The Android ABIs as platforms, for `--android_platforms` |
 | `bazel/jdk/` | Temurin 27 as `remotejdk_27`, and the Java compile toolchain that runs javac on it |
 | `bazel/scripts/repin.py` | Repins `@maven` to the versions Gradle resolves (see below) |
 | `bazel/scripts/sync_versions.py` | Generates `bazel/versions.MODULE.bazel` from the catalog; `repin.py` runs it first |
@@ -124,6 +131,43 @@ By hand, or for a language version change:
 4. Run `bazel/scripts/repin.py` (it regenerates `bazel/versions.MODULE.bazel` and realigns
    `kotlin-stdlib-common` and the rest of `GRADLE_ALIGNMENT`), then `bazel build //app` and
    `./gradlew :app:assembleDebug`.
+
+## Native code (NDK)
+
+`//core/nativehash` is the example: C++ in `src/main/cpp`, called through JNI from Kotlin
+(`NativeHasher`), behind an interface (`Hasher`) that JVM unit tests implement in Kotlin. The app's
+instrumentation tests call the native function (`NativeHasherTest`). Gradle builds the same
+library with CMake (`externalNativeBuild`), so Android Studio sees it too.
+
+- **Toolchain.** [rules_android_ndk](https://github.com/bazelbuild/rules_android_ndk) reads the NDK
+  from `$ANDROID_NDK_HOME`, through `//bazel/ndk:extensions.bzl`, which leaves the toolchain out
+  when the variable is unset instead of failing every build. Native code compiles against API 27,
+  the app's minSdk (`android_ndk.configure` in `MODULE.bazel`).
+- **ABIs.** `--android_platforms` in `.bazelrc` picks them: arm64-v8a and x86_64 by default,
+  plus armeabi-v7a with `--config=release`. rules_android names the APK's `lib/<dir>/` after the
+  platform, so `//bazel/platforms` names its platforms after the ABIs. For one ABI, override it:
+  `bazel build //app --android_platforms=@@//bazel/platforms:arm64-v8a`.
+- **Per-ABI APKs.** One build makes one APK holding every ABI in `--android_platforms`; for an
+  APK per ABI, build once per platform (each to its own output base or with a copy in between).
+  Play bundles (`.aab`) split by ABI themselves.
+- **One `.so` per library.** `android_jni_library` links a `cc_binary(linkshared = True)` as
+  `lib<name>.so` and hands android_binary the stripped copy, so it keeps its name in the APK
+  (`System.loadLibrary("<name>")`). Static `cc_library` deps of an `android_library` would instead
+  be linked into one `lib<binary name>.so`. A prebuilt `.so` goes the same way: a `cc_import`
+  with `shared_library = select({...})` per ABI in an `android_library`'s deps.
+- **Unit tests skip it.** The C++ targets are Android-only (`target_compatible_with`), and the
+  `android_library` that carries the `.so` depends on it only in Android configurations (a
+  `select` on `@platforms//os:android`), so JVM unit tests compile and run the Kotlin side
+  without the NDK.
+- **16 KB pages** (required for targetSdk 35+ apps on Google Play): the libraries link with
+  `-Wl,-z,max-page-size=16384` (NDK r28+ does by default), rules_android zipaligns with `-P 16`,
+  and the APK stores `.so` files uncompressed (`nocompress_extensions`) and loads them in place
+  (`android:extractNativeLibs="false"`, as AGP does for minSdk 23+). CI's Build APK job checks
+  all three (`ci/check_apk_native_libs.sh`).
+- **Debug symbols.** The APK's libraries are stripped (`--strip-unneeded`). `native_debug_symbols`
+  collects the unstripped ones, `<abi>/lib<name>.so` per ABI, for the Play Console or Crashlytics.
+- **Rust** isn't set up: rules_rust's `rust_shared_library` with the Android platforms here would
+  produce a `.so` to wrap like a prebuilt one.
 
 ## JDK and bytecode level
 
