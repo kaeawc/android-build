@@ -48,8 +48,14 @@ test --test_output=errors
 # sources to bazel-out/_coverage/_coverage_report.dat (CI checks it with ci/coverage_floor.py).
 # Only module code is instrumented: not test libraries (with their generated suites), not
 # third-party code. Only the tests and what they need are built, not the APKs.
+#
+# Not instrumented: modules whose tests call the module's own `inline fun`s (core/common). A
+# test library compiles against its module's full jar, which coverage instruments, and kotlinc
+# can't inline from a JaCoCo-instrumented class ("Couldn't inline method call ... Illegal LDC
+# constant $jacocoData": JaCoCo's condy for Java 11+ bytecode). Another such module fails the
+# Coverage build with that error; add it here.
 coverage --combined_report=lcov
-coverage --instrumentation_filter=^//(app|client|core|data|feature|foundation|subsystem)[/:],-:test_lib$
+coverage --instrumentation_filter=^//(app|client|core|data|feature|foundation|subsystem)[/:],-:test_lib$,-^//core/common[/:]
 coverage --build_tests_only
 
 # CI: compact, colored logs. (CI compiles each target once, so incremental state is never created.)

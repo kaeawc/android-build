@@ -196,7 +196,10 @@ after a `bazel_dep` change.
 `bazel coverage //...` runs every module's tests with JaCoCo (rules_kotlin instruments Kotlin
 classes) and merges the results into one lcov report, `bazel-out/_coverage/_coverage_report.dat`.
 `.bazelrc`'s `coverage` lines instrument module code only (`--instrumentation_filter`), not test
-libraries or third-party jars, and build only the tests. To read it as HTML:
+libraries or third-party jars, and build only the tests. `core/common` isn't instrumented: its tests
+call the module's own `inline fun`s, and kotlinc can't inline from a JaCoCo-instrumented class (see
+`.bazelrc`). Other modules inline those functions from the uninstrumented ABI jar, so the inlined
+lines count toward the calling module. To read it as HTML:
 `genhtml bazel-out/_coverage/_coverage_report.dat -o /tmp/coverage`.
 
 CI's Coverage job uploads the report (the `coverage-lcov` artifact) and runs
