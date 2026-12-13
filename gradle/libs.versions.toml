@@ -38,6 +38,8 @@ test-androidx-espresso = "3.7.0"
 
 metro = "1.6.1"
 haze = "2.2.0"
+# Bazel only: the ASM rules_android's desugarer runs with (bazel/scripts/sync_versions.py).
+bazel-asm = "9.11.1"
 
 [plugins]
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "build-kotlin" }
