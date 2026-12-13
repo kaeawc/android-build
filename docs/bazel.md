@@ -120,9 +120,10 @@ matched. A run of all edits takes the better part of an hour from cold. The IC C
 `MODULE.bazel`, `.bazelrc`, `bazel/kotlin/` or the check itself, on Linux (with and without
 sandboxed workers) and macOS arm64.
 
-`--config=ic-sandboxed` (`--worker_sandboxing`, `--experimental_worker_multiplex_sandboxing`,
-`--experimental_worker_strict_flagfiles`) keeps a worker from reading inputs its action didn't
-declare. It isn't the default yet: it moves into `build` once the check passes with it and its cost
+`--config=ic-sandboxed` (`--worker_sandboxing`, `--experimental_worker_multiplex_sandboxing`)
+keeps a worker from reading inputs its action didn't declare. `--experimental_worker_strict_flagfiles`
+isn't in it: Bazel's own Javac worker actions pass a flagfile before their last argument, which it
+rejects. It isn't the default yet: it moves into `build` once the check passes with it and its cost
 on a one-line edit is measured (#489).
 
 No rules_kotlin release compiles incrementally yet. 2.5.0 has the Build Tools API compilation and
