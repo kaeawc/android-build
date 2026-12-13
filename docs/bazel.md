@@ -22,6 +22,7 @@ syncs Gradle projects. Both builds read the same sources (the Gradle
 | All unit tests | `bazel test //...` |
 | One module's tests | `bazel test //data/articles:tests` |
 | One test class | `bazel test //data/articles:tests --test_filter=CacheModelsTest` |
+| Coverage (lcov) | `bazel coverage //...` → `bazel-out/_coverage/_coverage_report.dat` |
 | Everything CI builds | `bazel build //... && bazel test //...` |
 | Format and lint BUILD / .bzl / MODULE.bazel | `bazel run //bazel:buildifier` (CI runs `//bazel:buildifier_check`) |
 
@@ -200,6 +201,29 @@ Notes on how dependencies resolve differently from Gradle:
 sha256 (`fail_if_repin_required`). `MODULE.bazel.lock` pins the module graph: CI runs with
 `--lockfile_mode=error` (`--config=ci`), so commit the lock file a local `bazel` command updates
 after a `bazel_dep` change.
+
+## Coverage
+
+`bazel coverage //...` runs every module's tests with JaCoCo (rules_kotlin instruments Kotlin
+classes) and merges the results into one lcov report, `bazel-out/_coverage/_coverage_report.dat`.
+`.bazelrc`'s `coverage` lines instrument module code only (`--instrumentation_filter`), not test
+libraries or third-party jars, and build only the tests. `core/common` isn't instrumented: its tests
+call the module's own `inline fun`s, and kotlinc can't inline from a JaCoCo-instrumented class (see
+`.bazelrc`). Other modules inline those functions from the uninstrumented ABI jar, so the inlined
+lines count toward the calling module. To read it as HTML:
+`genhtml bazel-out/_coverage/_coverage_report.dat -o /tmp/coverage`.
+
+CI's Coverage job uploads the report (the `coverage-lcov` artifact) and runs
+[`ci/coverage_floor.py`](../ci/coverage_floor.py), which fails when line coverage is below
+[`ci/coverage-floor.txt`](../ci/coverage-floor.txt), when the report has no Kotlin line data (a
+broken coverage setup), or when a pull request lowers the floor: it only rises. The job summary
+shows coverage per module, and the log says when coverage is a point or more above the floor, so
+raise it in the same pull request.
+
+Known gap: `feature/about`, `articles`, `photography`, `projects`, `talks` and `settings` (Compose
+modules with Metro) are listed in the report with no line data, so their lines count neither way.
+The other Compose modules (`foundation/designsystem`, `feature/widget`, `feature/saved`) are
+attributed.
 
 ## Mirrors
 
