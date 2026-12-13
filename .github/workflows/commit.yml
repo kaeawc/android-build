@@ -65,20 +65,6 @@ jobs:
       - name: "bazel test //..."
         run: bazel test --config=ci ${{ github.event_name == 'pull_request' && '--build_tests_only' || '' }} //...
 
-      # Each test JVM's peak RSS, largest first in the job summary; fails over 1 GB.
-      - name: "Unit test JVM peak RSS"
-        run: python3 ci/test_rss.py bazel-testlogs
-
-      - name: "Store Bazel profile"
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: bazel-profile-unit-tests
-          path: ~/.bazel/command.profile.gz
-
-      - uses: ./.github/actions/bazel-cache-save
-        if: github.event_name == 'push'
-
       # Android modules' tests (android_local_test) run in a transitioned configuration, so their
       # logs are in another bazel-out/<configuration>/testlogs than bazel-testlogs points to.
       # Gather every configuration's into one tree laid out by package.
@@ -89,6 +75,20 @@ jobs:
           for logs in bazel-out/*/testlogs; do
             (cd "$logs" && find . \( -name test.xml -o -name test.log \) -exec cp --parents {} "$GITHUB_WORKSPACE/testlogs/" \;)
           done
+
+      # Each test JVM's peak RSS, largest first in the job summary; fails over 1 GB.
+      - name: "Unit test JVM peak RSS"
+        run: python3 ci/test_rss.py testlogs
+
+      - name: "Store Bazel profile"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: bazel-profile-unit-tests
+          path: ~/.bazel/command.profile.gz
+
+      - uses: ./.github/actions/bazel-cache-save
+        if: github.event_name == 'push'
 
       - name: "Store test logs"
         if: failure()
@@ -207,7 +207,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: bazel-coverage-testlogs
-          path: bazel-testlogs/**/test.log
+          # Every configuration's: Android modules' tests run in a transitioned one.
+          path: bazel-out/*/testlogs/**/test.log
 
   validate-xml:
     name: "Validate XML"
