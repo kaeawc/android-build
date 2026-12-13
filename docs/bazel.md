@@ -174,6 +174,17 @@ Notes on how dependencies resolve differently from Gradle:
   every artifact Bazel would resolve differently in `GRADLE_ALIGNMENT` in `MODULE.bazel`. It
   fails if a declared artifact is older than what Gradle resolves (a `BAZEL_ONLY` artifact's
   catalog version lags).
+- **Why not `resolver = "gradle"`.** rules_jvm_external 7.2 has a Gradle resolver, which reads
+  Gradle module metadata. It was tried for #490 (empty `GRADLE_ALIGNMENT` and `GRADLE_VARIANTS`,
+  `version_conflict_policy = "pinned"`). It resolves a plain `apply plugin: 'java'` project's
+  `runtimeClasspath`, and has no setting for Android consumer attributes. So it picked the desktop
+  and stub variants of every multiplatform library: 36 `-desktop`, 21 `-jvmstubs` and
+  `skiko-awt`, against 9 `-android` artifacts, none of which can go in an APK. It also resolved
+  some versions older than Gradle does for the app (`androidx.tracing` 1.2.0 against 2.0.5,
+  `profileinstaller` 1.4.0 against 1.4.1, `kotlinx-datetime` 0.7.1 against 0.8.0), so
+  `GRADLE_ALIGNMENT` would not shrink. `@maven` stays on `resolver = "maven"`. The trial also
+  needs `--tool_java_runtime_version=remotejdk_25`: the resolver runs its embedded Gradle 9.5 on
+  the tool JDK, and Gradle 9.5 rejects JDK 27 class files.
 - **One variant per library in the APK.** Bazel merges duplicate classes first-wins, without an
   error. `repin.py` redirects `-jvm` variants that Gradle replaces with `-android` ones
   (`GRADLE_VARIANTS`), for example `okhttp-jvm`, which `logging-interceptor` depends on.
@@ -210,6 +221,9 @@ rewrite github\.com/(.*) artifactory.example.com/github/$1
 block *
 allow artifactory.example.com
 ```
+
+To check that a fetch needs no Central at all, copy `bazel/downloader.cfg`, add `block repo1.maven.org`,
+and run `bazel fetch --downloader_config=<copy> --repository_cache=<empty dir> //...`.
 
 `maven.install`'s resolver (`bazel run @maven//:pin`) reads `repositories` in `MODULE.bazel`, not
 the downloader config: repin against a mirror by changing those URLs locally.

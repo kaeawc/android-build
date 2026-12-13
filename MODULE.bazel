@@ -127,7 +127,8 @@ maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 # the nearest version of a transitive dependency rather than the highest, can't reconcile AndroidX's
 # exact-version ranges ([1.7.0,1.7.0]), and doesn't fetch the -android variants some multiplatform
 # roots only point to via Gradle module metadata. Generated: run bazel/scripts/repin.py after
-# changing artifacts (CI checks it with --check).
+# changing artifacts (CI checks it with --check). resolver = "gradle" would avoid this but resolves
+# desktop variants, not Android ones ("Why not resolver = gradle" in docs/bazel.md).
 GRADLE_ALIGNMENT = [
     "androidx.activity:activity:1.13.0",
     "androidx.activity:activity-ktx:1.13.0",
