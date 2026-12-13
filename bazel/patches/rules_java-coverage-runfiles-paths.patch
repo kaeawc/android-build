@@ -1,0 +1,23 @@
+--- a/java/common/rules/impl/java_binary_impl.bzl
++++ b/java/common/rules/impl/java_binary_impl.bzl
+@@ -313,11 +313,19 @@
+     )
+ 
+ def _generate_coverage_manifest(ctx, output, runtime_classpath):
++    # collect_coverage.sh prefixes each line with $TEST_SRCDIR/, so each line is the jar's path in
++    # the runfiles tree (<repository>/<path>), not its short_path: a main-repository short_path has
++    # no repository directory, and an external one starts with ../.
+     ctx.actions.write(
+         output = output,
+-        content = "\n".join([file.short_path for file in runtime_classpath.to_list()]),
++        content = "\n".join([_runfiles_path(ctx, file) for file in runtime_classpath.to_list()]),
+     )
+ 
++def _runfiles_path(ctx, file):
++    if file.short_path.startswith("../"):
++        return file.short_path[len("../"):]
++    return ctx.workspace_name + "/" + file.short_path
++
+ def _create_one_version_check(ctx, inputs, is_test_rule_class):
+     one_version_level = ctx.fragments.java.one_version_enforcement_level
+     if one_version_level == "OFF":

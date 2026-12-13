@@ -29,6 +29,17 @@ single_version_override(
     patches = ["//bazel/patches:rules_android-resolved-java-toolchain.patch"],
 )
 
+# `bazel coverage` merges each Java test's runtime classpath for JaCoCo from a manifest that
+# rules_java writes with the jars' short paths, which collect_coverage.sh resolves under
+# $TEST_SRCDIR/. A main-repository short path lacks the _main/ directory, so the merge failed
+# ("Cannot open input jar .../tests.runfiles/core/model/tests.jar") and every test failed under
+# coverage. The patch writes runfiles paths instead. rules_java 10.0.0 has the same code.
+single_version_override(
+    module_name = "rules_java",
+    patch_strip = 1,
+    patches = ["//bazel/patches:rules_java-coverage-runfiles-paths.patch"],
+)
+
 # protobuf depends on rules_apple, whose rules_swift registers an autoconfigured Swift toolchain.
 # Toolchain resolution loads every registered toolchain, so each build ran that autoconfiguration,
 # which compiles feature probes when swiftc is installed: 28 s of analysis on GitHub's runners,
