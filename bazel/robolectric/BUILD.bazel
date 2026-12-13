@@ -1,3 +1,4 @@
+load("@rules_android//android:rules.bzl", "android_library")
 load("@rules_java//java:defs.bzl", "java_library")
 
 # Robolectric's Android framework jar for android_local_test (bazel/defs.bzl), so Android modules'
@@ -36,4 +37,18 @@ java_library(
     visibility = ["//visibility:public"],
     exports = ["@maven//:org_robolectric_robolectric"],
     runtime_deps = ["@robolectric_nativeruntime_dist_compat//jar"],
+)
+
+# Compose UI tests on the JVM, for a Compose module's test_deps: createComposeRule() and
+# Robolectric. An android_library, so android_local_test merges ui-test-manifest's
+# ComponentActivity into the test's manifest (Gradle: debugImplementation of ui-test-manifest).
+android_library(
+    name = "compose_ui_test",
+    testonly = True,
+    visibility = ["//visibility:public"],
+    exports = [
+        ":robolectric",
+        "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:androidx_compose_ui_ui_test_manifest",
+    ],
 )

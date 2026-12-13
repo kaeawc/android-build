@@ -44,6 +44,10 @@ dependencies {
     implementation(libs.metro.runtime)
     implementation(libs.zxing.core)
 
+    testImplementation(libs.compose.ui.junit)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    // ComponentActivity for createComposeRule(), merged into the unit tests' manifest.
+    debugImplementation(libs.compose.ui.test.manifest)
 }

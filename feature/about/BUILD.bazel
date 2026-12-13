@@ -4,6 +4,7 @@ kt_android_module(
     compose = True,
     custom_package = "dev.jasonpearson.android.feature.about",
     plugins = ["metro"],
+    test_deps = ["//bazel/robolectric:compose_ui_test"],
     deps = [
         "//core/di",
         "//core/model",
