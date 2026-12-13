@@ -79,6 +79,10 @@ _CLASSES_PER_SHARD = 3
 # Each test JVM's heap cap, so parallel test shards fit a small CI VM.
 _TEST_JVM_FLAGS = ["-Xmx512m"]
 
+# Each module's suite prints this, then its JVM's peak RSS ("VmHWM: <n> kB"), to test.log after its
+# last test. ci/test_rss.py looks for the same marker.
+_PEAK_RSS_MARKER = "androidbuild.test-jvm-peak-rss"
+
 def _kotlin_name(name):
     """Quotes a package segment or class name for Kotlin source (it may be a keyword)."""
     return ".".join(["`%s`" % part for part in name.split(".")])
@@ -106,7 +110,19 @@ def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
             "@org.junit.runners.Suite.SuiteClasses(",
         ] + ["    %s::class," % _kotlin_name(test_class) for test_class in test_classes] + [
             ")",
-            "internal class ModuleTests",
+            "internal class ModuleTests {",
+            "    companion object {",
+            "        // This JVM's peak RSS (Linux), which ci/test_rss.py reads from test.log.",
+            "        @JvmStatic",
+            "        @org.junit.AfterClass",
+            "        fun reportPeakRss() {",
+            "            val status = java.io.File(\"/proc/self/status\")",
+            "            if (!status.exists()) return",
+            "            val peak = status.readLines().firstOrNull { it.startsWith(\"VmHWM:\") } ?: return",
+            "            System.err.println(\"%s \" + peak)" % _PEAK_RSS_MARKER,
+            "        }",
+            "    }",
+            "}",
         ],
     )
     kt_jvm_library(
