@@ -1,0 +1,8 @@
+description = "An inline function's body (core/common): its callers in core/network inline the new body"
+# --self-test builds only this target on the incremental side, leaving core/network stale.
+self_test_target = "//core/common"
+
+[[change]]
+path = "core/common/src/main/kotlin/dev/jasonpearson/android/core/common/SuspendCatching.kt"
+old = "        Result.success(block())"
+new = "        Result.success(block().also { check(true) })"

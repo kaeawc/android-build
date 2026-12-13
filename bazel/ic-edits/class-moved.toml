@@ -1,0 +1,29 @@
+description = "A class moved to another file of the same package (data/articles)"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/CacheModels.kt"
+old = '''
+@Serializable
+internal data class CachedSearchEntry(
+    val id: String,
+    val slug: String,
+    val title: String,
+    val excerpt: String?,
+    val url: String?,
+)
+'''
+new = ""
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/ArticleSearch.kt"
+append = '''
+
+@kotlinx.serialization.Serializable
+internal data class CachedSearchEntry(
+    val id: String,
+    val slug: String,
+    val title: String,
+    val excerpt: String?,
+    val url: String?,
+)
+'''

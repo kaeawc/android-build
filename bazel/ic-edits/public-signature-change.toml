@@ -1,0 +1,14 @@
+description = "A public declaration added to an interface in core/common: every dependent recompiles"
+
+[[change]]
+path = "core/common/src/main/kotlin/dev/jasonpearson/android/core/common/Identifiable.kt"
+old = '''
+    val id: String
+}'''
+new = '''
+    val id: String
+
+    /** The [id], for display. */
+    val displayId: String
+        get() = id
+}'''

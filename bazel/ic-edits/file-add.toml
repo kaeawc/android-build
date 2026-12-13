@@ -1,0 +1,9 @@
+description = "A source file added (data/articles)"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/IcCheckAdded.kt"
+create = '''
+package dev.jasonpearson.android.data.articles
+
+internal fun icCheckAdded(minutes: Int): String = "$minutes min read"
+'''

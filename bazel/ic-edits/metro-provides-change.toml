@@ -1,0 +1,7 @@
+description = "A Metro @Provides function's body (core/network)"
+
+[[change]]
+path = "core/network/src/main/kotlin/dev/jasonpearson/android/core/network/NetworkModule.kt"
+old = "            explicitNulls = false"
+new = '''            explicitNulls = false
+            coerceInputValues = true'''

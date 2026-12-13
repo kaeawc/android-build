@@ -27,6 +27,12 @@ build --worker_multiplex
 # Print one line per Kotlin compilation (incremental / full and the sources recompiled):
 #   bazel build --config=ic-summary //app
 build:ic-summary --worker_extra_flag=KotlinCompile=--experimental_incremental_compilation_summary
+# Sandboxed multiplex workers: a worker sees only its action's declared inputs, so an incremental
+# result can't depend on a file outside the action key. bazel/scripts/ic_check.py
+# --sandboxed-workers runs with this; it moves to the default once that check passes (#489).
+build:ic-sandboxed --worker_sandboxing
+build:ic-sandboxed --experimental_worker_multiplex_sandboxing
+build:ic-sandboxed --experimental_worker_strict_flagfiles
 
 # --- Protobuf ----------------------------------------------------------------------------------
 # rules_kotlin's and rules_android's tools generate code with protoc. Use protobuf's prebuilt
@@ -43,7 +49,8 @@ build --incompatible_strict_action_env
 build --experimental_reuse_sandbox_directories
 test --test_output=errors
 
-# CI: compact, colored logs. (CI compiles each target once, so incremental state is never created.)
+# CI: compact, colored logs. (CI builds compile each target once; the IC Check workflow is the one
+# that compiles incrementally.)
 build:ci --show_progress_rate_limit=30
 build:ci --color=yes
 

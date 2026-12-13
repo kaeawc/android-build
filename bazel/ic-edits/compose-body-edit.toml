@@ -1,0 +1,6 @@
+description = "A @Composable function's body (feature/projects)"
+
+[[change]]
+path = "feature/projects/src/main/kotlin/dev/jasonpearson/android/feature/projects/ui/LanguageDot.kt"
+old = "?: MaterialTheme.colorScheme.outline"
+new = "?: MaterialTheme.colorScheme.outlineVariant"

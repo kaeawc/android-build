@@ -1,0 +1,8 @@
+description = "A private function added (data/articles): the ABI jar doesn't change"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/ReadingTime.kt"
+append = '''
+
+private fun icCheckWordCount(text: String): Int = text.split(whitespace).size
+'''

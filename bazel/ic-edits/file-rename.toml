@@ -1,0 +1,5 @@
+description = "A source file renamed (data/articles): its top-level function moves to another file class"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/ArticleAdjacency.kt"
+rename_to = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/ArticleNeighbors.kt"
