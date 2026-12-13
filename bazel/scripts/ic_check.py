@@ -344,6 +344,9 @@ def run(args: argparse.Namespace) -> int:
         jars = ic.kotlin_outputs(targets)
         log(f"comparing {len(jars)} Kotlin jars and the APKs' dex files")
         ic_root, reference_root = ic.execution_root(), reference.execution_root()
+        # Its workers keep no incremental state, so only memory is lost by stopping them: two
+        # servers with their workers idle next to a build exhaust a 16 GB GitHub runner.
+        reference.shutdown()
         clean = snapshot(reference_root, jars)
         differences = compare(snapshot(ic_root, jars), clean)
         if differences:
@@ -368,6 +371,7 @@ def run(args: argparse.Namespace) -> int:
             ic_targets = [edit["self_test_target"]] if args.self_test else targets
             built = ic.build(ic_targets)
             reference.build(targets)
+            reference.shutdown()
             jars_now = sorted(set(jars) | set(ic.kotlin_outputs(targets)))
             differences = compare(snapshot(ic_root, jars_now), snapshot(reference_root, jars_now))
             tree.restore()
