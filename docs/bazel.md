@@ -42,6 +42,7 @@ repository root. It's git-ignored and imported by `.bazelrc`.
 | `bazel/scripts/repin.py` | Repins `@maven` to the versions Gradle resolves (see below) |
 | `bazel/scripts/sync_versions.py` | Generates `bazel/versions.MODULE.bazel` from the catalog; `repin.py` runs it first |
 | `bazel/robolectric/` | Points Robolectric at its pinned Android framework jar, so Android modules' tests run offline |
+| `bazel/compose/` | `:ui_test`, Compose UI test dependencies (and the test activity's manifest) for Robolectric tests |
 | `third_party/okhttp/` | OkHttp for every target: its Android variant (see below) |
 | `<module>/BUILD.bazel` | One per module: its dependencies and compiler plugins |
 
@@ -207,6 +208,12 @@ Notes on how dependencies resolve differently from Gradle:
   is bumped, update both jars' versions and sha256s: `android-all-instrumented` to what the new
   release's `DefaultSdkProvider` maps SDK 37 to, the native runtime to what
   `org.robolectric:nativeruntime` depends on.
+- **Compose UI tests on the JVM** run under Robolectric with `createComposeRule()`
+  (`feature/talks`'s `TalksScreenTest`). The module adds `//bazel/compose:ui_test` and
+  `//bazel/robolectric` to `test_deps` (`libs.compose.ui.junit`, `libs.compose.ui.test.manifest` and
+  `libs.robolectric` in Gradle). An Android module's `test_deps` are also its `android_local_test`'s
+  deps, so `ui-test-manifest`'s `ComponentActivity` is merged into the test's manifest and the rule
+  can launch it.
 
 ## Lock files
 

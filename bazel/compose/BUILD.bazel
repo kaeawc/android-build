@@ -1,0 +1,17 @@
+load("@rules_android//android:rules.bzl", "android_library")
+
+# Compose UI tests on the JVM, for a module's test_deps (with //bazel/robolectric): the
+# ui-test-junit4 API, and ui-test-manifest, which declares the ComponentActivity that
+# createComposeRule() launches. bazel/defs.bzl passes an Android module's test_deps to its
+# android_local_test as deps, so this manifest is merged into the test's and Robolectric
+# resolves the activity. Gradle: testImplementation(libs.compose.ui.junit) and
+# testImplementation(libs.compose.ui.test.manifest).
+android_library(
+    name = "ui_test",
+    testonly = True,
+    visibility = ["//visibility:public"],
+    exports = [
+        "@maven//:androidx_compose_ui_ui_test_junit4",
+        "@maven//:androidx_compose_ui_ui_test_manifest",
+    ],
+)

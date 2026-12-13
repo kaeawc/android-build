@@ -89,12 +89,14 @@ def _kotlin_name(name):
     """Quotes a package segment or class name for Kotlin source (it may be a keyword)."""
     return ".".join(["`%s`" % part for part in name.split(".")])
 
-def _unit_tests(library, deps, plugins, extra_deps = [], excludes = [], custom_package = None):
+def _unit_tests(library, deps, plugins, extra_deps = [], excludes = [], custom_package = None, local_test_deps = []):
     """A test library compiled once, and one sharded JUnit target (:tests) for its classes.
 
     :tests runs every *Test.kt class in the library; run one with --test_filter=<class name>.
     With custom_package (an Android module's namespace), :tests is an android_local_test, so
     Robolectric tests see the library's resources; other tests run on the JVM as before.
+    local_test_deps are also the android_local_test's deps, so their manifests are merged into
+    the test's (//bazel/compose:ui_test declares the activity Compose UI tests launch).
     """
     srcs = native.glob(_TEST_SRCS, exclude = excludes, allow_empty = True)
     test_classes = [_test_class(src) for src in srcs if src.endswith("Test.kt")]
@@ -153,7 +155,7 @@ def _unit_tests(library, deps, plugins, extra_deps = [], excludes = [], custom_p
             # The test's R class (in the module's package) carries the ids of the resource APK
             # Robolectric loads, merged from the library and its dependencies.
             custom_package = custom_package,
-            deps = [library],
+            deps = [library] + local_test_deps,
             robolectric_properties_file = "//bazel/robolectric:deps_properties",
             data = ["//bazel/robolectric:android_all"],
             # First, so tests load the -jvm variants of libraries the APK uses as -android.
@@ -254,6 +256,7 @@ def kt_android_module(
         _plugins(plugin_names),
         extra_deps = ["//bazel/android:android_jar_for_tests"],
         custom_package = custom_package,
+        local_test_deps = test_deps,
     )
 
 def _build_config(name, package, fields):

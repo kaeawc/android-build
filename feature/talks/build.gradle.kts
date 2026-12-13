@@ -43,6 +43,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.metro.runtime)
 
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.junit)
+    testImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }
