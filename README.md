@@ -135,8 +135,7 @@ Dependabot opens update PRs for the Gradle catalog, Bazel modules and GitHub Act
 | Module Graph Check | Bazel analysis of `//...` (layer visibility) and buildifier |
 | Dependency Versions | Bazel resolves the same library versions as Gradle (`bazel/scripts/repin.py --check`) |
 | Android Platform | the Gradle build (what Android Studio syncs) still configures |
-| Krit | [Krit](https://github.com/kaeawc/krit) static analysis (Kotlin, Compose, manifest and resource rules), with its FIR checks compiling against the Gradle model (`kritExportModel`); findings not in `ci/krit-baseline.xml` fail the check and show as code scanning annotations. Krit's JVM and analysis caches are restored from `main` |
-| ktfmt, Validate XML, Validate Shell Scripts | formatting and static checks |
+| Static checks | Validate XML (xmlstarlet), Validate Shell Scripts (ShellCheck) and ktfmt, then [Krit](https://github.com/kaeawc/krit) static analysis (Kotlin, Compose, manifest and resource rules), with its FIR checks compiling against the Gradle model (`kritExportModel`); findings not in `ci/krit-baseline.xml` fail the check and show as code scanning annotations. Krit's JVM and analysis caches are restored from `main`. One job, not four: each job waits for a runner slot. A failing quick check doesn't stop Krit; the job fails at the end |
 | Diff APK from Base | [Diffuse](https://github.com/JakeWharton/diffuse) report commented on the PR, against the APK `main`'s run built for the PR's base commit |
 | Android UI Tests | the instrumentation tests on [emulator.wtf](https://emulator.wtf), sharded by test count, through the Android Test Orchestrator with app data cleared between tests; fails if fewer tests ran than `app/src/androidTest` declares (`ci/instrumented_tests.py`, counts in the job summary) |
 

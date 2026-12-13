@@ -23,7 +23,7 @@ updates:
     groups:
       # Krit's Gradle plugin(s) arrive in one PR. Dependabot can't group across ecosystems, so the
       # kaeawc/krit action (github-actions below) and KRIT_VERSION in ci/install_krit.sh bump
-      # separately; ci/check_krit_versions.sh (CI's Krit job) is what keeps the three in step.
+      # separately; ci/check_krit_versions.sh (CI's Static checks job) is what keeps the three in step.
       krit:
         patterns:
           - "dev.jasonpearson.krit*"
