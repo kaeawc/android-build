@@ -171,9 +171,21 @@ Notes on how dependencies resolve differently from Gradle:
   multiplatform roots only reference through Gradle module metadata. Each of those breaks the app
   at runtime (for example, an old `androidx.collection` crashed Compose with
   `ClassNotFoundException`). `repin.py` runs Gradle's dependency report for the app and pins
-  every artifact Bazel would resolve differently in `GRADLE_ALIGNMENT` in `MODULE.bazel`. It
-  fails if a declared artifact is older than what Gradle resolves (a `BAZEL_ONLY` artifact's
-  catalog version lags).
+  every artifact Bazel would resolve differently in `GRADLE_ALIGNMENT` in `MODULE.bazel`, each
+  with a comment saying why (the version the resolver picked, or the strict ranges it couldn't
+  reconcile). `--check` fails on a pin without a reason. It fails if a declared artifact is older
+  than what Gradle resolves (a `BAZEL_ONLY` artifact's catalog version lags).
+- **Why not `resolver = "gradle"`.** rules_jvm_external 7.2's Gradle resolver reads Gradle module
+  metadata, but it resolves inside a generated build that applies only the `java` plugin, so it
+  picks each multiplatform library's JVM variant, not the Android one. Tried on `@maven` with
+  `GRADLE_ALIGNMENT` and `GRADLE_VARIANTS` empty (#490), it locked 57 `-desktop`/`-jvmstubs`
+  artifacts in place of 43 `-android` ones, and `androidx.tracing`,
+  `androidx.annotation:annotation-experimental` and `kotlinx-datetime` older than Gradle resolves
+  them for the app. It has no setting for Android attributes. It also fails on this repository's
+  JDK 27 runtime: its Gradle 9.5 can't read class file version 71, so the pin only ran with
+  `--java_runtime_version=remotejdk_25 --tool_java_runtime_version=remotejdk_25`. `@maven` keeps
+  `resolver = "maven"` with `GRADLE_ALIGNMENT` until the Gradle resolver can resolve Android
+  variants.
 - **One variant per library in the APK.** Bazel merges duplicate classes first-wins, without an
   error. `repin.py` redirects `-jvm` variants that Gradle replaces with `-android` ones
   (`GRADLE_VARIANTS`), for example `okhttp-jvm`, which `logging-interceptor` depends on.

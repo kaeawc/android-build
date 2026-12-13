@@ -13,7 +13,8 @@ So this script treats Gradle's resolution of the app as the source of truth. It 
 (in GRADLE_ALIGNMENT in MODULE.bazel) every artifact that resolved older than Gradle resolves
 it, every artifact in a strict-range conflict, AndroidX roots that resolved older than their
 -android artifact, and -android/-jvm variants Gradle uses that Bazel never fetched, until nothing
-changes. It first regenerates bazel/versions.MODULE.bazel from gradle/libs.versions.toml
+changes. Each pin carries its reason as a trailing comment; --check fails on a pin without one, and a
+repin drops such a pin and re-derives it. It first regenerates bazel/versions.MODULE.bazel from gradle/libs.versions.toml
 (sync_versions.py: the declared artifacts, BOMs, and kotlinc with its hashes), so a catalog bump,
 Kotlin included, needs nothing else. A declared artifact older than Gradle resolves it (a Bazel-only
 artifact's catalog version lags) fails: raise its version in the catalog.
@@ -42,9 +43,12 @@ MODULE = Path("MODULE.bazel")
 GENERATED = sync_versions.GENERATED
 LOCK = Path("maven_install.json")
 JVM_TEST_VARIANTS_BUILD = Path("third_party/jvm_test_variants/BUILD.bazel")
-LIST_RE = re.compile(r"(GRADLE_ALIGNMENT = \[\n)(.*?)(\])", re.S)
+# The list ends at a "]" line: a reason can quote a range such as [1.7.0,1.7.0].
+LIST_RE = re.compile(r"(GRADLE_ALIGNMENT = \[\n)(.*?)(^\])", re.S | re.M)
 VARIANTS_RE = re.compile(r"(GRADLE_VARIANTS = \{\n)(.*?)(\})", re.S)
 JVM_TEST_RE = re.compile(r"(JVM_TEST_VARIANTS = \[\n)(.*?)(\])", re.S)
+# A GRADLE_ALIGNMENT entry: "group:artifact:version",  # reason
+PIN_RE = re.compile(r'^\s*"([^"]+):([^":]+)",[ \t]*(?:#(.*))?$', re.M)
 CONFLICT_RE = re.compile(r"Could not resolve version conflict among \[(.*)\]")
 # A Gradle dependency report line: group:artifact:version, optionally "-> resolved".
 GRADLE_DEP_RE = re.compile(r"([\w.\-]+):([\w.\-]+):(\{[^}]*\}|[\w.\-+]+)(?: -> ([\w.\-+]+))?")
@@ -59,16 +63,23 @@ def version_key(version):
 
 
 def read_pins():
-    body = LIST_RE.search(MODULE.read_text()).group(2)
-    return dict(
-        line.strip().strip('",').rsplit(":", 1)
-        for line in body.splitlines()
-        if line.strip().startswith('"')
+    return read_pins_from(MODULE.read_text())
+
+
+def read_pins_from(module):
+    """(group:artifact -> version, group:artifact -> reason) from GRADLE_ALIGNMENT. Each entry
+    carries its reason as a trailing comment; an entry without one has an empty reason."""
+    pins, reasons = {}, {}
+    for coords, version, reason in PIN_RE.findall(LIST_RE.search(module).group(2)):
+        pins[coords] = version
+        reasons[coords] = reason.strip()
+    return pins, reasons
+
+
+def write_pins(pins, reasons):
+    body = "".join(
+        f'    "{coords}:{version}",  # {reasons[coords]}\n' for coords, version in sorted(pins.items())
     )
-
-
-def write_pins(pins):
-    body = "".join(f'    "{coords}:{version}",\n' for coords, version in sorted(pins.items()))
     MODULE.write_text(LIST_RE.sub(lambda m: m.group(1) + body + m.group(3), MODULE.read_text()))
 
 
@@ -167,6 +178,12 @@ def declared_artifacts():
     }
 
 
+def declared_coords():
+    """Every group:artifact Bazel declares, BOM-managed ones included: a pin of one would declare
+    it twice."""
+    return set(re.findall(r'"([\w.\-]+:[\w.\-]+)(?::[\w.\-]+)?"', GENERATED.read_text()))
+
+
 def locked_versions():
     artifacts = json.loads(LOCK.read_text())["artifacts"]
     return {":".join(key.split(":")[:2]): value["version"] for key, value in artifacts.items()}
@@ -225,11 +242,13 @@ def conflict_pins(paths):
     for, and the artifacts declaring the ranges (the resolver applies a losing parent's ranges
     too); a parent in the same AndroidX group takes the same version, as AndroidX releases a
     group's artifacts together."""
-    targets, parents = {}, {}
+    targets, parents, asked = {}, {}, {}
     for path in paths:
         nodes = [node.split(":") for node in path.split(" -> ")]
         group, artifact, _type, version = nodes[-1]
         targets.setdefault(f"{group}:{artifact}", set()).update(re.findall(r"[0-9][^,\[\]()]*", version))
+        if version.startswith(("[", "(")):
+            asked.setdefault(f"{group}:{artifact}", set()).add(version)
         if len(nodes) > 1:
             group, artifact, _type, version = nodes[-2]
             parents.setdefault(f"{group}:{artifact}", set()).update(re.findall(r"[0-9][^,\[\]()]*", version))
@@ -237,22 +256,42 @@ def conflict_pins(paths):
     for coords, candidates in parents.items():
         same_group = [v for t, v in chosen.items() if t.split(":")[0] == coords.split(":")[0]]
         chosen.setdefault(coords, same_group[0] if same_group else max(candidates, key=version_key))
-    return chosen
+    reasons = {
+        coords: f"strict ranges the Maven resolver can't reconcile: {', '.join(sorted(asked[coords]))}"
+        if coords in asked
+        else "declares a strict range in that conflict"
+        for coords in chosen
+    }
+    return chosen, reasons
 
 
 def lagging_pins(gradle):
-    """Pins for artifacts resolved older than Gradle resolves them, or older than their own
-    -android artifact (a pre-KMP AndroidX release with real classes would duplicate them)."""
+    """Pins, with their reasons, for artifacts resolved older than Gradle resolves them, or older
+    than their own -android artifact (a pre-KMP AndroidX release with real classes would
+    duplicate them)."""
     locked = locked_versions()
-    pins = {}
+    pins, reasons = {}, {}
     for coords, version in locked.items():
         wanted = gradle_version_for(coords, gradle)
+        reason = f"the Maven resolver picks the nearest version, {version}"
         android = locked.get(coords + "-android") if coords.startswith("androidx.") else None
         if android and (wanted is None or version_key(android) > version_key(wanted)):
             wanted = android
+            reason = f"resolved {version}, older than its -android artifact"
         if wanted and version_key(wanted) > version_key(version):
             pins[coords] = wanted
-    return pins
+            reasons[coords] = reason
+    return pins, reasons
+
+
+def unfetched_variant_pins(gradle, variants):
+    """Pins for GRADLE_VARIANTS targets the lock doesn't have: no POM depends on them."""
+    locked = locked_versions()
+    return {
+        variant: gradle[variant]
+        for variant in variants.values()
+        if variant not in locked and variant in gradle
+    }
 
 
 def main():
@@ -276,48 +315,59 @@ def main():
     if drift:
         return 1
 
-    pins = read_pins()
+    pins, reasons = read_pins()
     variants = read_variants()
+    if args.check:
+        changes = {c: v for c, v in lagging_pins(gradle)[0].items() if c not in declared}
+        for coords, version in sorted(changes.items()):
+            print(f"{coords} resolves older than Gradle's {version}")
+        unexplained = sorted(c for c in pins if not reasons[c])
+        for coords in unexplained:
+            print(f"GRADLE_ALIGNMENT's {coords} has no reason: run {sys.argv[0]} to re-derive it")
+        missing = missing_variants(gradle, variants)
+        for root, variant in sorted(missing.items()):
+            print(f"{root} should resolve to {variant}, as in Gradle")
+        tests_in_sync = sync_jvm_test_variants(variants, write=False)
+        if not tests_in_sync:
+            print("JVM_TEST_VARIANTS / third_party/jvm_test_variants don't match GRADLE_VARIANTS")
+        return 1 if changes or unexplained or missing or not tests_in_sync else 0
+
     original = dict(pins)
+    # A pin without a reason (written by hand) is dropped and re-derived with one, and so is a pin
+    # of an artifact Bazel declares.
+    for coords in [c for c in pins if not reasons[c] or c in declared_coords()]:
+        del pins[coords], reasons[coords]
+    write_pins(pins, reasons)
     for attempt in range(1, 60):
-        if args.check:
-            changes = {c: v for c, v in lagging_pins(gradle).items() if c not in declared}
-            for coords, version in sorted(changes.items()):
-                print(f"{coords} resolves older than Gradle's {version}")
-            missing = missing_variants(gradle, read_variants())
-            for root, variant in sorted(missing.items()):
-                print(f"{root} should resolve to {variant}, as in Gradle")
-            tests_in_sync = sync_jvm_test_variants(read_variants(), write=False)
-            if not tests_in_sync:
-                print("JVM_TEST_VARIANTS / third_party/jvm_test_variants don't match GRADLE_VARIANTS")
-            return 1 if changes or missing or not tests_in_sync else 0
         succeeded, conflict, output = pin()
         missing = {}
         if conflict:
-            new = conflict_pins(conflict)
+            new, why = conflict_pins(conflict)
         elif not succeeded:
             sys.stderr.write(output[-4000:])
             return 1
         else:
-            new = lagging_pins(gradle)
+            new, why = lagging_pins(gradle)
             missing = missing_variants(gradle, variants)
+            for root, variant in sorted(missing.items()):
+                print(f"Redirecting {root} to {variant}")
+            variants.update(missing)
             if missing:
-                for root, variant in sorted(missing.items()):
-                    print(f"Redirecting {root} to {variant}")
-                    if variant not in locked_versions():
-                        new[variant] = gradle[variant]
-                variants.update(missing)
                 write_variants(variants)
-        new = {c: v for c, v in new.items() if c not in declared and pins.get(c) != v}
+            for variant, version in unfetched_variant_pins(gradle, variants).items():
+                new[variant] = version
+                why[variant] = "the variant GRADLE_VARIANTS redirects to, which no POM fetches"
+        new = {c: v for c, v in new.items() if c not in declared_coords() and pins.get(c) != v}
         if not new and not missing:
             sync_jvm_test_variants(variants, write=True)
             changed = len(set(pins.items()) ^ set(original.items()))
             print(f"Pinned after {attempt} attempt(s); {len(pins)} alignment pin(s), {changed} changed.")
             return 0
         for coords, version in sorted(new.items()):
-            print(f"Aligning {coords} on {version}")
+            print(f"Aligning {coords} on {version}: {why[coords]}")
         pins.update(new)
-        write_pins(pins)
+        reasons.update({c: why[c] for c in new})
+        write_pins(pins, reasons)
     print("Gave up after too many attempts.", file=sys.stderr)
     return 1
 
