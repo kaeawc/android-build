@@ -9,7 +9,7 @@ src/main/AndroidManifest.xml), so Android Studio's Gradle sync and Bazel read th
     kt_android_application  app/build.gradle.kts           the APK, its BuildConfig and tests
 
 Each macro defines the module's library as `:<package name>` (so `//core/model` works as a
-label), plus `:tests`, a test_suite with one JUnit 4 target per *Test.kt class.
+label), plus `:tests`, one JUnit 4 target (sharded by class count) that runs every *Test.kt class.
 """
 
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
@@ -72,16 +72,47 @@ def _test_class(path):
             return path[len(root):-len(".kt")].replace("/", ".")
     fail("unexpected test source: " + path)
 
+# Test classes per shard of a module's test target: a module with more classes runs them in
+# parallel JVMs, one with fewer in a single JVM.
+_CLASSES_PER_SHARD = 3
+
+# Each test JVM's heap cap, so parallel test shards fit a small CI VM.
+_TEST_JVM_FLAGS = ["-Xmx512m"]
+
+def _kotlin_name(name):
+    """Quotes a package segment or class name for Kotlin source (it may be a keyword)."""
+    return ".".join(["`%s`" % part for part in name.split(".")])
+
 def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
-    """A test library compiled once, and a JUnit target per *Test.kt class in it."""
+    """A test library compiled once, and one sharded JUnit target (:tests) for its classes.
+
+    :tests runs every *Test.kt class in the library; run one with --test_filter=<class name>.
+    """
     srcs = native.glob(_TEST_SRCS, exclude = excludes, allow_empty = True)
-    if not srcs:
+    test_classes = [_test_class(src) for src in srcs if src.endswith("Test.kt")]
+    if not test_classes:
         native.test_suite(name = "tests", tests = [])
         return
+
+    # A JUnit 4 suite of the module's test classes: one JVM start per shard instead of per class.
+    suite_package = "androidbuild.bazeltests." + native.package_name().replace("/", ".")
+    write_file(
+        name = "test_suite_src",
+        out = "test_suite/ModuleTests.kt",
+        content = [
+            "package " + _kotlin_name(suite_package),
+            "",
+            "@org.junit.runner.RunWith(org.junit.runners.Suite::class)",
+            "@org.junit.runners.Suite.SuiteClasses(",
+        ] + ["    %s::class," % _kotlin_name(test_class) for test_class in test_classes] + [
+            ")",
+            "internal class ModuleTests",
+        ],
+    )
     kt_jvm_library(
         name = "test_lib",
         testonly = True,
-        srcs = srcs,
+        srcs = srcs + [":test_suite_src"],
         resources = native.glob(["src/test/resources/**"], allow_empty = True),
         resource_strip_prefix = native.package_name() + "/src/test/resources",
         associates = [library],
@@ -91,21 +122,16 @@ def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
             "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test",
         ],
     )
-    tests = []
-    for src in srcs:
-        if not src.endswith("Test.kt"):
-            continue
-        test_class = _test_class(src)
-        name = test_class.split(".")[-1]
-        java_test(
-            name = name,
-            size = "small",
-            test_class = test_class,
-            # First, so tests load the -jvm variants of libraries the APK uses as -android.
-            runtime_deps = ["//third_party/jvm_test_variants", ":test_lib"],
-        )
-        tests.append(":" + name)
-    native.test_suite(name = "tests", tests = tests)
+    shards = (len(test_classes) + _CLASSES_PER_SHARD - 1) // _CLASSES_PER_SHARD
+    java_test(
+        name = "tests",
+        size = "small",
+        test_class = suite_package + ".ModuleTests",
+        shard_count = shards if shards > 1 else None,
+        jvm_flags = _TEST_JVM_FLAGS,
+        # First, so tests load the -jvm variants of libraries the APK uses as -android.
+        runtime_deps = ["//third_party/jvm_test_variants", ":test_lib"],
+    )
 
 def kt_jvm_module(
         name = None,

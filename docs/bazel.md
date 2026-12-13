@@ -21,7 +21,7 @@ syncs Gradle projects. Both builds read the same sources (the Gradle
 | Instrumentation test APK | `bazel build //app:instrumentation_tests_apk` |
 | All unit tests | `bazel test //...` |
 | One module's tests | `bazel test //data/articles:tests` |
-| One test class | `bazel test //data/articles:CacheModelsTest` |
+| One test class | `bazel test //data/articles:tests --test_filter=CacheModelsTest` |
 | Everything CI builds | `bazel build //... && bazel test //...` |
 | Format and lint BUILD / .bzl / MODULE.bazel | `bazel run //bazel:buildifier` (CI runs `//bazel:buildifier_check`) |
 
