@@ -97,6 +97,16 @@ jobs:
           name: bazel-testlogs
           path: testlogs/**/test.log
 
+      # A failed screenshot test leaves <name>_compare.png (golden, diff, new) and
+      # <name>_actual.png in its undeclared outputs (bazel/defs.bzl, docs/bazel.md).
+      - name: "Store screenshot diffs"
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diffs
+          path: bazel-out/*/testlogs/**/test.outputs/*.png
+          if-no-files-found: ignore
+
       # For Unit Test Counts.
       - name: "Store JUnit XML"
         if: ${{ !cancelled() }}

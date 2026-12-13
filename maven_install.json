@@ -95,6 +95,10 @@
     "io.coil-kt.coil3:coil-compose-android": 1918499968,
     "io.coil-kt.coil3:coil-network-okhttp-android": 1144898135,
     "io.coil-kt.coil3:coil-svg-android": 721929682,
+    "io.github.takahirom.roborazzi:roborazzi-compose": 1212558111,
+    "io.github.takahirom.roborazzi:roborazzi-core-android": -1483519586,
+    "io.github.takahirom.roborazzi:roborazzi-core-jvm": 368274009,
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm": 1898767404,
     "junit:junit": 1633899997,
     "org.jetbrains.androidx.lifecycle:lifecycle-common": 1391223544,
     "org.jetbrains.androidx.lifecycle:lifecycle-common-jvm": -789870428,
@@ -314,6 +318,8 @@
     "androidx.work:work-runtime:aar": -1192666593,
     "com.almworks.sqlite4java:sqlite4java": 1585971300,
     "com.caverock:androidsvg-aar:aar": 228597921,
+    "com.dropbox.differ:differ": 1162794740,
+    "com.dropbox.differ:differ-jvm": 1462979369,
     "com.google.accompanist:accompanist-drawablepainter:aar": -1410840161,
     "com.google.auto.value:auto-value-annotations": 641752776,
     "com.google.code.findbugs:jsr305": 870839855,
@@ -346,6 +352,12 @@
     "io.coil-kt.coil3:coil-network-core-android:aar": 793416638,
     "io.coil-kt.coil3:coil-network-okhttp-android:aar": -765575065,
     "io.coil-kt.coil3:coil-svg-android:aar": 658959924,
+    "io.github.takahirom.roborazzi:roborazzi-compose:aar": -392043122,
+    "io.github.takahirom.roborazzi:roborazzi-core": -402742973,
+    "io.github.takahirom.roborazzi:roborazzi-core-android:aar": 2057392595,
+    "io.github.takahirom.roborazzi:roborazzi-painter": 274645543,
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm": 2141965347,
+    "io.github.takahirom.roborazzi:roborazzi:aar": -1824635705,
     "javax.annotation:javax.annotation-api": -1009230154,
     "javax.inject:javax.inject": 698155243,
     "junit:junit": -1256429642,
@@ -409,10 +421,14 @@
     "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm": 729766299,
     "org.jetbrains.kotlinx:kotlinx-datetime": -764228520,
     "org.jetbrains.kotlinx:kotlinx-datetime-jvm": -471053256,
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring": 366173002,
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": -1938942367,
+    "org.jetbrains.kotlinx:kotlinx-io-core": 203371000,
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm": 132214264,
     "org.jetbrains.kotlinx:kotlinx-serialization-core": -920646354,
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": 1404384638,
-    "org.jetbrains.kotlinx:kotlinx-serialization-json": 545016088,
-    "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": 1982397486,
+    "org.jetbrains.kotlinx:kotlinx-serialization-json": 1900757347,
+    "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": 1471706691,
     "org.jetbrains.kotlinx:kotlinx-serialization-protobuf": -801474145,
     "org.jetbrains.kotlinx:kotlinx-serialization-protobuf-jvm": -1636660952,
     "org.jetbrains.skiko:skiko": -227452627,
@@ -1411,6 +1427,18 @@
       },
       "version": "1.4"
     },
+    "com.dropbox.differ:differ": {
+      "shasums": {
+        "jar": "6e33e6932d71d71a796390fe9811ed90941ddd44c00e16c20f31184a05cfa91b"
+      },
+      "version": "0.3.0"
+    },
+    "com.dropbox.differ:differ-jvm": {
+      "shasums": {
+        "jar": "d435ab1f4c5f25a51079c03bfa0052d9929471e3195719b0c3f449af7b4da246"
+      },
+      "version": "0.3.0"
+    },
     "com.google.accompanist:accompanist-drawablepainter:aar": {
       "shasums": {
         "jar": "0453c4c54ec3ef13ae18b83300f1d2a078b1ca92d3a3781437516630e3b850df"
@@ -1602,6 +1630,42 @@
         "jar": "2def305347d7e449c70d39b0b0ad85241ea5e4cbaeb1be90b7cee9226bbc90b7"
       },
       "version": "3.6.3"
+    },
+    "io.github.takahirom.roborazzi:roborazzi-compose:aar": {
+      "shasums": {
+        "jar": "7f064c546264c830182de055d1c6517c68e71ea98248d3427878c3ef9d605530"
+      },
+      "version": "1.81.0"
+    },
+    "io.github.takahirom.roborazzi:roborazzi-core": {
+      "shasums": {
+        "jar": "f7855d3964fa0afe35d4a0ca1a2cf4657ab5b054bd08795273fc04c95f90bbbd"
+      },
+      "version": "1.81.0"
+    },
+    "io.github.takahirom.roborazzi:roborazzi-core-android:aar": {
+      "shasums": {
+        "jar": "4a981f64b04675d4c6260827b9fb216de6b4c246cc7c2994337ab8c8de63faf0"
+      },
+      "version": "1.81.0"
+    },
+    "io.github.takahirom.roborazzi:roborazzi-painter": {
+      "shasums": {
+        "jar": "805f863ea74ef27ba9e2e8976e61b2b8780a71190f39c534876eb63b91a9412a"
+      },
+      "version": "1.81.0"
+    },
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm": {
+      "shasums": {
+        "jar": "f2c35e57406db6a39be6f444e6ad362a6d8f1fad5044917164e8d840b104c8c8"
+      },
+      "version": "1.81.0"
+    },
+    "io.github.takahirom.roborazzi:roborazzi:aar": {
+      "shasums": {
+        "jar": "6d53540bac43c20b5ad1504ef4c360bf04286571baadd84690d3749d08de47e6"
+      },
+      "version": "1.81.0"
     },
     "javax.annotation:javax.annotation-api": {
       "shasums": {
@@ -1981,6 +2045,30 @@
       },
       "version": "0.8.0"
     },
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring": {
+      "shasums": {
+        "jar": "a22b6173d12013133b774ed2ea4ff94be91125c277f8bc42a1598c5fa16b79b0"
+      },
+      "version": "0.3.3"
+    },
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": {
+      "shasums": {
+        "jar": "39b9ca08fee784b894021f9370951e6e7fe8fee5f34b253177a757115303347f"
+      },
+      "version": "0.3.3"
+    },
+    "org.jetbrains.kotlinx:kotlinx-io-core": {
+      "shasums": {
+        "jar": "88b5889d6a4c7d661ecf179ab9e7379e3f550ccf70c0a1f3612827198c06f8e8"
+      },
+      "version": "0.3.3"
+    },
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm": {
+      "shasums": {
+        "jar": "aefe97725aad4e60bd364c592ec2dbe9816b68abdf3d4082effb6945443fd397"
+      },
+      "version": "0.3.3"
+    },
     "org.jetbrains.kotlinx:kotlinx-serialization-core": {
       "shasums": {
         "jar": "e4d4b24318e2dd6d6fff8bf2a92e93270237438d6ca97d13542cc1bfd1eb7a34"
@@ -2001,9 +2089,9 @@
     },
     "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": {
       "shasums": {
-        "jar": "389b0dd9b4b952db889c160a2478b1cbe54680804f5315756108389dbe9df251"
+        "jar": "d3234179bcff1886d53d67c11eca47f7f3cf7b63c349d16965f6db51b7f3dd9a"
       },
-      "version": "1.13.0"
+      "version": "1.6.3"
     },
     "org.jetbrains.kotlinx:kotlinx-serialization-protobuf": {
       "shasums": {
@@ -2290,6 +2378,7 @@
     "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
     "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
     "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.9.0": "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.11.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.6.3",
     "org.jspecify:jspecify:1.0.1": "org.jspecify:jspecify:1.0.0"
   },
   "dependencies": {
@@ -3509,6 +3598,12 @@
       "androidx.startup:startup-runtime:aar",
       "com.google.guava:listenablefuture"
     ],
+    "com.dropbox.differ:differ": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "com.dropbox.differ:differ-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
     "com.google.accompanist:accompanist-drawablepainter:aar": [
       "androidx.compose.ui:ui:aar",
       "org.jetbrains.kotlin:kotlin-stdlib",
@@ -3622,6 +3717,42 @@
       "androidx.core:core-ktx:aar",
       "com.caverock:androidsvg-aar:aar",
       "io.coil-kt.coil3:coil-core-android:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-compose:aar": [
+      "io.github.takahirom.roborazzi:roborazzi:aar",
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-core": [
+      "com.dropbox.differ:differ",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-io-core"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-core-android:aar": [
+      "androidx.core:core-ktx:aar",
+      "androidx.test.espresso:espresso-core:aar",
+      "com.dropbox.differ:differ-jvm",
+      "junit:junit",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-io-core-jvm",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-painter": [
+      "com.dropbox.differ:differ",
+      "io.github.takahirom.roborazzi:roborazzi-core",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-serialization-json"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm": [
+      "com.dropbox.differ:differ-jvm",
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-io-core-jvm"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi:aar": [
+      "androidx.test.espresso:espresso-core:aar",
+      "com.dropbox.differ:differ",
+      "io.github.takahirom.roborazzi:roborazzi-core",
+      "io.github.takahirom.roborazzi:roborazzi-painter",
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "junit:junit": [
@@ -4033,6 +4164,20 @@
     "org.jetbrains.kotlinx:kotlinx-datetime-jvm": [
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-io-core": [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-io-bytestring"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm": [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm"
+    ],
     "org.jetbrains.kotlinx:kotlinx-serialization-core": [
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
     ],
@@ -4044,6 +4189,7 @@
     ],
     "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": [
       "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlin:kotlin-stdlib-common",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
     ],
     "org.jetbrains.kotlinx:kotlinx-serialization-protobuf": [
@@ -4824,6 +4970,9 @@
     "com.caverock:androidsvg-aar:aar": [
       "com.caverock.androidsvg"
     ],
+    "com.dropbox.differ:differ-jvm": [
+      "com.dropbox.differ"
+    ],
     "com.google.accompanist:accompanist-drawablepainter:aar": [
       "com.google.accompanist.drawablepainter"
     ],
@@ -5126,6 +5275,18 @@
     "io.coil-kt.coil3:coil-svg-android:aar": [
       "coil3.svg",
       "coil3.svg.internal"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-compose:aar": [
+      "com.github.takahirom.roborazzi"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-core-android:aar": [
+      "com.github.takahirom.roborazzi"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm": [
+      "com.github.takahirom.roborazzi"
+    ],
+    "io.github.takahirom.roborazzi:roborazzi:aar": [
+      "com.github.takahirom.roborazzi"
     ],
     "javax.annotation:javax.annotation-api": [
       "javax.annotation",
@@ -5528,6 +5689,15 @@
       "kotlinx.datetime.internal.format.parser",
       "kotlinx.datetime.serializers"
     ],
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": [
+      "kotlinx.io.bytestring",
+      "kotlinx.io.bytestring.unsafe"
+    ],
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm": [
+      "kotlinx.io",
+      "kotlinx.io.files",
+      "kotlinx.io.internal"
+    ],
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": [
       "kotlinx.serialization",
       "kotlinx.serialization.builtins",
@@ -5840,6 +6010,8 @@
     "https://repo1.maven.org/maven2/": [
       "com.almworks.sqlite4java:sqlite4java",
       "com.caverock:androidsvg-aar:aar",
+      "com.dropbox.differ:differ",
+      "com.dropbox.differ:differ-jvm",
       "com.google.accompanist:accompanist-drawablepainter:aar",
       "com.google.auto.value:auto-value-annotations",
       "com.google.code.findbugs:jsr305",
@@ -5872,6 +6044,12 @@
       "io.coil-kt.coil3:coil-network-core-android:aar",
       "io.coil-kt.coil3:coil-network-okhttp-android:aar",
       "io.coil-kt.coil3:coil-svg-android:aar",
+      "io.github.takahirom.roborazzi:roborazzi-compose:aar",
+      "io.github.takahirom.roborazzi:roborazzi-core",
+      "io.github.takahirom.roborazzi:roborazzi-core-android:aar",
+      "io.github.takahirom.roborazzi:roborazzi-painter",
+      "io.github.takahirom.roborazzi:roborazzi-painter-jvm",
+      "io.github.takahirom.roborazzi:roborazzi:aar",
       "javax.annotation:javax.annotation-api",
       "javax.inject:javax.inject",
       "junit:junit",
@@ -5935,6 +6113,10 @@
       "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm",
       "org.jetbrains.kotlinx:kotlinx-datetime",
       "org.jetbrains.kotlinx:kotlinx-datetime-jvm",
+      "org.jetbrains.kotlinx:kotlinx-io-bytestring",
+      "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm",
+      "org.jetbrains.kotlinx:kotlinx-io-core",
+      "org.jetbrains.kotlinx:kotlinx-io-core-jvm",
       "org.jetbrains.kotlinx:kotlinx-serialization-core",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
       "org.jetbrains.kotlinx:kotlinx-serialization-json",

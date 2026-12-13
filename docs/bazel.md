@@ -22,6 +22,7 @@ syncs Gradle projects. Both builds read the same sources (the Gradle
 | All unit tests | `bazel test //...` |
 | One module's tests | `bazel test //data/articles:tests` |
 | One test class | `bazel test //data/articles:tests --test_filter=CacheModelsTest` |
+| Rewrite a module's screenshot goldens | `bazel test --config=record-screenshots //foundation/designsystem:tests` |
 | Coverage (lcov) | `bazel coverage //...` → `bazel-out/_coverage/_coverage_report.dat` |
 | Everything CI builds | `bazel build //... && bazel test //...` |
 | Format and lint BUILD / .bzl / MODULE.bazel | `bazel run //bazel:buildifier` (CI runs `//bazel:buildifier_check`) |
@@ -213,6 +214,20 @@ Notes on how dependencies resolve differently from Gradle:
   `debugImplementation` of `libs.compose.ui.test.manifest`). An Android module's `test_deps` are also
   its `android_local_test`'s `deps`, so `ui-test-manifest`'s `ComponentActivity` merges into the
   test's manifest.
+- **Screenshot tests** capture a composable with Roborazzi under Robolectric's native graphics
+  (`@GraphicsMode(NATIVE)`; `bazel/defs.bzl` renders through hwui with
+  `-Drobolectric.pixelCopyRenderMode=hardware`) and compare it with a golden PNG in the module's
+  `src/test/screenshots/`, which `bazel/defs.bzl` puts in the test's runfiles. `bazel test` fails on
+  any changed pixel. The diff (`<name>_compare.png`: golden, difference, new) and the new image
+  (`<name>_actual.png`) go to the test's undeclared outputs, `bazel-out/<config>/testlogs/<package>/tests/test.outputs/`;
+  CI uploads them as `screenshot-diffs` when Unit Tests fails. After an intended change, rewrite the
+  goldens with `bazel test --config=record-screenshots //<package>:tests` and commit them.
+  `foundation/designsystem`'s `ComponentScreenshotTest` covers the design system's components in
+  light and dark, through `Screenshots.capture`. The module puts
+  `//bazel/robolectric:roborazzi_compose` in `test_deps` (Gradle: `testImplementation` of
+  `libs.robolectric` and `libs.roborazzi.compose`). Goldens are Linux-only: they were recorded, and
+  CI compares them, on Linux x86_64; they haven't been checked on macOS. Gradle runs the same tests
+  without the Roborazzi plugin, so there a capture does nothing.
 
 ## Lock files
 

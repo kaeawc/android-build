@@ -53,6 +53,16 @@ test --sandbox_default_allow_network=false
 # not one per core: 2 on a 4 GB VM, the 4 cores' worth on CI's 16 GB runner.
 test --default_test_resources=memory=1024
 
+# --- Screenshots -------------------------------------------------------------------------------
+# `bazel test` compares screenshot tests' captures with their goldens (src/test/screenshots/).
+# After an intended change, rewrite the goldens and commit them:
+#   bazel test --config=record-screenshots //foundation/designsystem:tests
+# The tests write into the workspace (through the execution root's links to it), so they run
+# unsandboxed and are never cached.
+test:record-screenshots --test_env=ROBORAZZI_RECORD=1
+test:record-screenshots --strategy=TestRunner=local
+test:record-screenshots --nocache_test_results
+
 # --- Coverage ----------------------------------------------------------------------------------
 # `bazel coverage //...` runs the tests with JaCoCo and writes one lcov report of the modules'
 # sources to bazel-out/_coverage/_coverage_report.dat (CI checks it with ci/coverage_floor.py).

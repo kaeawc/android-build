@@ -38,4 +38,6 @@ dependencies {
     implementation(libs.compose.foundation)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi.compose)
 }

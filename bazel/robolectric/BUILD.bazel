@@ -52,3 +52,19 @@ android_library(
         "@maven//:androidx_compose_ui_ui_test_manifest",
     ],
 )
+
+# Screenshot tests, for a Compose module's test_deps: Roborazzi's captureRoboImage() under
+# Robolectric's native graphics, compared with goldens in src/test/screenshots/ (bazel/defs.bzl
+# puts them in the test's runfiles; `--config=record-screenshots` rewrites them).
+android_library(
+    name = "roborazzi_compose",
+    testonly = True,
+    visibility = ["//visibility:public"],
+    exports = [
+        ":robolectric",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi_compose",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi_core_android",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi_painter_jvm",
+    ],
+)

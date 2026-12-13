@@ -248,6 +248,9 @@ maven.install(
         "com.squareup.okhttp3:okhttp",
         # Robolectric's native runtime (165 MB), fetched as an http_jar below instead.
         "org.robolectric:nativeruntime-dist-compat",
+        # roborazzi-painter-jvm's POM names it; Android tests take roborazzi-core-android, with
+        # the same classes, as Gradle does.
+        "io.github.takahirom.roborazzi:roborazzi-core-jvm",
     ],
     fail_if_repin_required = True,
     lock_file = "//:maven_install.json",

@@ -66,6 +66,10 @@ BAZEL_ONLY = {
     "org.jetbrains.kotlin:kotlin-stdlib": KOTLIN_VERSION_KEY,
     "org.jetbrains.kotlinx:kotlinx-coroutines-android": "build-kotlin-coroutines",
     "org.jetbrains.kotlinx:kotlinx-serialization-core": "kotlinx-serialization",
+    # Roborazzi's multiplatform roots hold only common metadata, and roborazzi-compose's POM
+    # names the roots: Gradle picks these variants from module metadata.
+    "io.github.takahirom.roborazzi:roborazzi-core-android": "test-roborazzi",
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm": "test-roborazzi",
     # A newer ASM for rules_android's desugarer (MODULE.bazel overrides its ASM with these).
     "org.ow2.asm:asm": "bazel-asm",
     "org.ow2.asm:asm-analysis": "bazel-asm",
