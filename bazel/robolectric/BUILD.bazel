@@ -1,0 +1,39 @@
+load("@rules_java//java:defs.bzl", "java_library")
+
+# Robolectric's Android framework jar for android_local_test (bazel/defs.bzl), so Android modules'
+# unit tests run offline: android_local_test passes -Drobolectric.offline=true and
+# -Drobolectric-deps.properties=<this package>/robolectric-deps.properties, and Robolectric reads
+# the jar's path from it, relative to the file. Tests take :android_all as data, so both are in
+# their runfiles and the sandbox needs no network.
+
+_ANDROID_ALL = "@robolectric_android_all_37//file"
+
+genrule(
+    name = "deps_properties",
+    srcs = [_ANDROID_ALL],
+    outs = ["robolectric-deps.properties"],
+    # $(rootpath) is relative to the main repository's runfiles directory, two levels above
+    # this file's.
+    cmd = "echo 'org.robolectric\\:android-all-instrumented\\:17-robolectric-16653203-i7=../../$(rootpath %s)' > $@" % _ANDROID_ALL,
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "android_all",
+    testonly = True,
+    srcs = [
+        ":deps_properties",
+        _ANDROID_ALL,
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# Robolectric for a module's test_deps: @maven's artifact plus the native runtime MODULE.bazel
+# fetches outside @maven.
+java_library(
+    name = "robolectric",
+    testonly = True,
+    visibility = ["//visibility:public"],
+    exports = ["@maven//:org_robolectric_robolectric"],
+    runtime_deps = ["@robolectric_nativeruntime_dist_compat//jar"],
+)

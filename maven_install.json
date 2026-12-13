@@ -138,6 +138,7 @@
     "org.jetbrains.kotlinx:kotlinx-datetime": -464331087,
     "org.jetbrains.kotlinx:kotlinx-datetime-jvm": -1468821539,
     "org.jetbrains.kotlinx:kotlinx-serialization-core": 2143444593,
+    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": 1851783749,
     "org.jetbrains.kotlinx:kotlinx-serialization-json": -894306054,
     "org.jetbrains:annotations": -874481574,
     "org.jsoup:jsoup": -736937783,
@@ -146,6 +147,8 @@
     "org.ow2.asm:asm-commons": -1014527714,
     "org.ow2.asm:asm-tree": 23327086,
     "org.ow2.asm:asm-util": -787144750,
+    "org.robolectric:nativeruntime-dist-compat": 1602265759,
+    "org.robolectric:robolectric": -1831910293,
     "repositories": 1670674627
   },
   "__RESOLVED_ARTIFACTS_HASH": {
@@ -309,8 +312,10 @@
     "androidx.window:window:aar": -807159418,
     "androidx.work:work-runtime-ktx:aar": -1085425452,
     "androidx.work:work-runtime:aar": -1192666593,
+    "com.almworks.sqlite4java:sqlite4java": 1585971300,
     "com.caverock:androidsvg-aar:aar": 228597921,
     "com.google.accompanist:accompanist-drawablepainter:aar": -1410840161,
+    "com.google.auto.value:auto-value-annotations": 641752776,
     "com.google.code.findbugs:jsr305": 870839855,
     "com.google.code.gson:gson": -1575757252,
     "com.google.errorprone:error_prone_annotations": -1097264484,
@@ -318,7 +323,9 @@
     "com.google.guava:guava": 1535235805,
     "com.google.guava:listenablefuture": -1728764445,
     "com.google.j2objc:j2objc-annotations": 248818742,
+    "com.google.testparameterinjector:test-parameter-injector": -680653813,
     "com.google.zxing:core": -1078340075,
+    "com.ibm.icu:icu4j": 1185608975,
     "com.squareup.okhttp3:logging-interceptor": -850608707,
     "com.squareup.okhttp3:okhttp-android:aar": 1360172170,
     "com.squareup.okhttp3:okhttp-jvm": -158123649,
@@ -339,9 +346,12 @@
     "io.coil-kt.coil3:coil-network-core-android:aar": 793416638,
     "io.coil-kt.coil3:coil-network-okhttp-android:aar": -765575065,
     "io.coil-kt.coil3:coil-svg-android:aar": 658959924,
+    "javax.annotation:javax.annotation-api": -1009230154,
     "javax.inject:javax.inject": 698155243,
     "junit:junit": -1256429642,
+    "org.bouncycastle:bcprov-jdk18on": -751439126,
     "org.checkerframework:checker-qual": -1533199059,
+    "org.conscrypt:conscrypt-openjdk-uber": -1464177743,
     "org.hamcrest:hamcrest-core": 649657847,
     "org.hamcrest:hamcrest-library": 1747207502,
     "org.jetbrains.androidx.lifecycle:lifecycle-common": -1167591373,
@@ -413,7 +423,20 @@
     "org.ow2.asm:asm-analysis": 1947339307,
     "org.ow2.asm:asm-commons": 1705619162,
     "org.ow2.asm:asm-tree": -1950755079,
-    "org.ow2.asm:asm-util": 450118060
+    "org.ow2.asm:asm-util": 450118060,
+    "org.robolectric:annotations": -1946203327,
+    "org.robolectric:junit": 885735033,
+    "org.robolectric:nativeruntime": 556848563,
+    "org.robolectric:pluginapi": -41411855,
+    "org.robolectric:plugins-maven-dependency-resolver": -1865506563,
+    "org.robolectric:resources": 1932834448,
+    "org.robolectric:robolectric": -145065112,
+    "org.robolectric:sandbox": -2145662837,
+    "org.robolectric:shadowapi": -1779500020,
+    "org.robolectric:shadows-framework": 238763270,
+    "org.robolectric:utils": -2005168328,
+    "org.robolectric:utils-reflector": 432446050,
+    "org.yaml:snakeyaml": -1766780312
   },
   "artifacts": {
     "androidx.activity:activity-compose:aar": {
@@ -1376,6 +1399,12 @@
       },
       "version": "2.7.1"
     },
+    "com.almworks.sqlite4java:sqlite4java": {
+      "shasums": {
+        "jar": "243a64470fda0e86a6fddeb0af4c7aa9426ce84e68cbfe18d75ee5da4b7e0b92"
+      },
+      "version": "1.0.392"
+    },
     "com.caverock:androidsvg-aar:aar": {
       "shasums": {
         "jar": "02a5b08a2b35d2d58eb2eaca9d84ac00fb341da725fdbd653ea3ed130437e95a"
@@ -1387,6 +1416,12 @@
         "jar": "0453c4c54ec3ef13ae18b83300f1d2a078b1ca92d3a3781437516630e3b850df"
       },
       "version": "0.37.3"
+    },
+    "com.google.auto.value:auto-value-annotations": {
+      "shasums": {
+        "jar": "6c61a11420a5cddf3313888e9d335d5eedfbeb9a8da26591470fbfe61f5bf859"
+      },
+      "version": "1.11.1"
     },
     "com.google.code.findbugs:jsr305": {
       "shasums": {
@@ -1430,11 +1465,23 @@
       },
       "version": "2.8"
     },
+    "com.google.testparameterinjector:test-parameter-injector": {
+      "shasums": {
+        "jar": "e1b347a1d40f16470e8b23107971f23ad797fe16b1b8eb4e2cf53792e96e2a51"
+      },
+      "version": "1.25"
+    },
     "com.google.zxing:core": {
       "shasums": {
         "jar": "71de5d89341b5fcf5dd89da7f44e84d825d0e084cdf3ec77c9abe26b0f0ceb13"
       },
       "version": "3.5.4"
+    },
+    "com.ibm.icu:icu4j": {
+      "shasums": {
+        "jar": "28b292e60d0d00c496bae88a15b2615f89f781be13670aeac9dc90f189570e07"
+      },
+      "version": "79.1"
     },
     "com.squareup.okhttp3:logging-interceptor": {
       "shasums": {
@@ -1556,6 +1603,12 @@
       },
       "version": "3.6.3"
     },
+    "javax.annotation:javax.annotation-api": {
+      "shasums": {
+        "jar": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
+      },
+      "version": "1.3.2"
+    },
     "javax.inject:javax.inject": {
       "shasums": {
         "jar": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff"
@@ -1568,11 +1621,23 @@
       },
       "version": "4.13.2"
     },
+    "org.bouncycastle:bcprov-jdk18on": {
+      "shasums": {
+        "jar": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f"
+      },
+      "version": "1.86"
+    },
     "org.checkerframework:checker-qual": {
       "shasums": {
         "jar": "e316255bbfcd9fe50d165314b85abb2b33cb2a66a93c491db648e498a82c2de1"
       },
       "version": "3.33.0"
+    },
+    "org.conscrypt:conscrypt-openjdk-uber": {
+      "shasums": {
+        "jar": "4022024808c54211275c7d58ed81e4e13ed8ba170351588cba19f6b947478668"
+      },
+      "version": "2.8.0"
     },
     "org.hamcrest:hamcrest-core": {
       "shasums": {
@@ -2005,6 +2070,84 @@
         "jar": "23fdffacdfc38f447cbd8b80e058f462451fa5d4709e437067d530fa6513579d"
       },
       "version": "9.11.1"
+    },
+    "org.robolectric:annotations": {
+      "shasums": {
+        "jar": "1ed14d1d099dd083042a70e70babc0f03874fd56167094e3f430527dc6035773"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:junit": {
+      "shasums": {
+        "jar": "6a0914eee6f23c7eed95890c325a74ca79743f7abfa72f5b2051255158bbee0d"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:nativeruntime": {
+      "shasums": {
+        "jar": "fc65221504669f0f3de0c646da026d0108b49689045763bfb71a26d9daa5ba6c"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:pluginapi": {
+      "shasums": {
+        "jar": "10b0c220c058458b52387d30f2790a66c597ad3e47e7bfbcff32993d5f3fa81c"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:plugins-maven-dependency-resolver": {
+      "shasums": {
+        "jar": "eab00f15e1a9215136590199ca103f867ff13c818b636da175c898b3772633af"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:resources": {
+      "shasums": {
+        "jar": "7e89f0eb99c24ca0ecdd22e8930f71e7f133205f7fab8a33908fcaadd02997aa"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:robolectric": {
+      "shasums": {
+        "jar": "218fcb25bc9629262c157ea44af196d33b963ef15966d28fc87513bcdd7fb8b4"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:sandbox": {
+      "shasums": {
+        "jar": "5e883c877e04c48b155b2147ce1602e695c87be30b8e25d8687b9a3806f48bb5"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:shadowapi": {
+      "shasums": {
+        "jar": "80bb9d40a46676943718c59a2d66e6244b334259a051941c4e94c7ad98f6cab6"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:shadows-framework": {
+      "shasums": {
+        "jar": "61ff68ef6a7d067538839cb0fb47fda18f3d7755312462ab33107bbc5c82ec33"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:utils": {
+      "shasums": {
+        "jar": "88b0c34a5d1cd53fab538fd9c94208cf2361c960625a142726dfede05fea636b"
+      },
+      "version": "4.18.1"
+    },
+    "org.robolectric:utils-reflector": {
+      "shasums": {
+        "jar": "f80de68e0f8538b6204576af42eeea9e6806426dcf313558d7df16d4cabc4f41"
+      },
+      "version": "4.18.1"
+    },
+    "org.yaml:snakeyaml": {
+      "shasums": {
+        "jar": "2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e"
+      },
+      "version": "2.7"
     }
   },
   "conflict_resolution": {
@@ -2017,6 +2160,7 @@
     "androidx.activity:activity:aar:1.2.1": "androidx.activity:activity:aar:1.13.0",
     "androidx.activity:activity:aar:1.9.0": "androidx.activity:activity:aar:1.13.0",
     "androidx.annotation:annotation-experimental:aar:1.0.0": "androidx.annotation:annotation-experimental:aar:1.4.1",
+    "androidx.annotation:annotation-experimental:aar:1.3.0": "androidx.annotation:annotation-experimental:aar:1.4.1",
     "androidx.annotation:annotation-experimental:aar:1.4.1": "androidx.annotation:annotation-experimental:aar:1.5.1",
     "androidx.annotation:annotation-experimental:aar:1.5.1": "androidx.annotation:annotation-experimental:aar:1.4.1",
     "androidx.annotation:annotation-jvm:1.8.1": "androidx.annotation:annotation-jvm:1.10.0",
@@ -2078,17 +2222,18 @@
     "androidx.core:core-ktx:aar:1.18.0": "androidx.core:core-ktx:aar:1.19.1",
     "androidx.core:core-ktx:aar:1.5.0": "androidx.core:core-ktx:aar:1.18.0",
     "androidx.core:core-ktx:aar:1.7.0": "androidx.core:core-ktx:aar:1.18.0",
-    "androidx.core:core:aar:1.1.0": "androidx.core:core:aar:1.19.1",
+    "androidx.core:core:aar:1.1.0": "androidx.core:core:aar:1.10.0",
     "androidx.core:core:aar:1.10.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.12.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.16.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.18.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.19.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.3.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.5.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.6.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.7.0": "androidx.core:core:aar:1.19.1",
-    "androidx.core:core:aar:1.8.0": "androidx.core:core:aar:1.19.1",
+    "androidx.core:core:aar:1.12.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.16.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.18.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.19.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.19.1": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.3.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.5.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.6.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.7.0": "androidx.core:core:aar:1.10.0",
+    "androidx.core:core:aar:1.8.0": "androidx.core:core:aar:1.10.0",
     "androidx.emoji2:emoji2:1.2.0": "androidx.emoji2:emoji2:1.3.0",
     "androidx.emoji2:emoji2:1.4.0": "androidx.emoji2:emoji2:1.3.0",
     "androidx.emoji2:emoji2:aar:1.3.0": "androidx.emoji2:emoji2:aar:1.7.0",
@@ -2106,6 +2251,7 @@
     "androidx.lifecycle:lifecycle-runtime-compose:2.9.4": "androidx.lifecycle:lifecycle-runtime-compose:2.11.1",
     "androidx.lifecycle:lifecycle-runtime:aar:2.1.0": "androidx.lifecycle:lifecycle-runtime:aar:2.4.1",
     "androidx.lifecycle:lifecycle-runtime:aar:2.3.0": "androidx.lifecycle:lifecycle-runtime:aar:2.4.1",
+    "androidx.lifecycle:lifecycle-runtime:aar:2.3.1": "androidx.lifecycle:lifecycle-runtime:aar:2.4.1",
     "androidx.lifecycle:lifecycle-runtime:aar:2.4.1": "androidx.lifecycle:lifecycle-runtime:aar:2.11.1",
     "androidx.lifecycle:lifecycle-service:aar:2.1.0": "androidx.lifecycle:lifecycle-service:aar:2.11.1",
     "androidx.lifecycle:lifecycle-viewmodel-android:aar:2.10.0": "androidx.lifecycle:lifecycle-viewmodel-android:aar:2.11.1",
@@ -2144,8 +2290,7 @@
     "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
     "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
     "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.9.0": "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.11.0",
-    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
-    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.8.1": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0"
+    "org.jspecify:jspecify:1.0.1": "org.jspecify:jspecify:1.0.0"
   },
   "dependencies": {
     "androidx.activity:activity-compose:aar": [
@@ -3926,6 +4071,91 @@
       "org.ow2.asm:asm",
       "org.ow2.asm:asm-analysis",
       "org.ow2.asm:asm-tree"
+    ],
+    "org.robolectric:annotations": [
+      "org.jspecify:jspecify"
+    ],
+    "org.robolectric:junit": [
+      "org.robolectric:pluginapi",
+      "org.robolectric:sandbox"
+    ],
+    "org.robolectric:nativeruntime": [
+      "com.google.guava:guava",
+      "org.robolectric:shadowapi",
+      "org.robolectric:utils"
+    ],
+    "org.robolectric:pluginapi": [
+      "com.google.guava:guava",
+      "org.robolectric:annotations"
+    ],
+    "org.robolectric:plugins-maven-dependency-resolver": [
+      "com.google.auto.value:auto-value-annotations",
+      "com.google.guava:guava",
+      "org.robolectric:pluginapi",
+      "org.robolectric:utils"
+    ],
+    "org.robolectric:resources": [
+      "com.google.auto.value:auto-value-annotations",
+      "com.google.guava:guava",
+      "org.robolectric:pluginapi",
+      "org.robolectric:utils"
+    ],
+    "org.robolectric:robolectric": [
+      "androidx.test.espresso:espresso-idling-resource:aar",
+      "androidx.test:monitor:aar",
+      "com.google.testparameterinjector:test-parameter-injector",
+      "javax.annotation:javax.annotation-api",
+      "javax.inject:javax.inject",
+      "org.bouncycastle:bcprov-jdk18on",
+      "org.conscrypt:conscrypt-openjdk-uber",
+      "org.robolectric:annotations",
+      "org.robolectric:junit",
+      "org.robolectric:pluginapi",
+      "org.robolectric:plugins-maven-dependency-resolver",
+      "org.robolectric:resources",
+      "org.robolectric:sandbox",
+      "org.robolectric:shadows-framework",
+      "org.robolectric:utils",
+      "org.robolectric:utils-reflector",
+      "org.yaml:snakeyaml"
+    ],
+    "org.robolectric:sandbox": [
+      "com.google.guava:guava",
+      "javax.annotation:javax.annotation-api",
+      "javax.inject:javax.inject",
+      "org.ow2.asm:asm",
+      "org.ow2.asm:asm-commons",
+      "org.robolectric:annotations",
+      "org.robolectric:shadowapi",
+      "org.robolectric:utils",
+      "org.robolectric:utils-reflector"
+    ],
+    "org.robolectric:shadowapi": [
+      "org.robolectric:annotations",
+      "org.robolectric:utils"
+    ],
+    "org.robolectric:shadows-framework": [
+      "androidx.test:monitor:aar",
+      "com.almworks.sqlite4java:sqlite4java",
+      "com.google.auto.value:auto-value-annotations",
+      "com.ibm.icu:icu4j",
+      "org.robolectric:annotations",
+      "org.robolectric:nativeruntime",
+      "org.robolectric:resources",
+      "org.robolectric:sandbox",
+      "org.robolectric:shadowapi",
+      "org.robolectric:utils",
+      "org.robolectric:utils-reflector"
+    ],
+    "org.robolectric:utils": [
+      "javax.annotation:javax.annotation-api",
+      "javax.inject:javax.inject",
+      "org.robolectric:pluginapi"
+    ],
+    "org.robolectric:utils-reflector": [
+      "org.ow2.asm:asm",
+      "org.ow2.asm:asm-commons",
+      "org.robolectric:utils"
     ]
   },
   "packages": {
@@ -4587,11 +4817,21 @@
       "androidx.work.impl.workers",
       "androidx.work.multiprocess"
     ],
+    "com.almworks.sqlite4java:sqlite4java": [
+      "com.almworks.sqlite4java",
+      "javolution.util.stripped"
+    ],
     "com.caverock:androidsvg-aar:aar": [
       "com.caverock.androidsvg"
     ],
     "com.google.accompanist:accompanist-drawablepainter:aar": [
       "com.google.accompanist.drawablepainter"
+    ],
+    "com.google.auto.value:auto-value-annotations": [
+      "com.google.auto.value",
+      "com.google.auto.value.extension.memoized",
+      "com.google.auto.value.extension.serializable",
+      "com.google.auto.value.extension.toprettystring"
     ],
     "com.google.code.findbugs:jsr305": [
       "javax.annotation",
@@ -4642,6 +4882,9 @@
     "com.google.j2objc:j2objc-annotations": [
       "com.google.j2objc.annotations"
     ],
+    "com.google.testparameterinjector:test-parameter-injector": [
+      "com.google.testing.junit.testparameterinjector"
+    ],
     "com.google.zxing:core": [
       "com.google.zxing",
       "com.google.zxing.aztec",
@@ -4674,6 +4917,29 @@
       "com.google.zxing.qrcode.decoder",
       "com.google.zxing.qrcode.detector",
       "com.google.zxing.qrcode.encoder"
+    ],
+    "com.ibm.icu:icu4j": [
+      "com.ibm.icu.impl",
+      "com.ibm.icu.impl.breakiter",
+      "com.ibm.icu.impl.coll",
+      "com.ibm.icu.impl.data",
+      "com.ibm.icu.impl.duration",
+      "com.ibm.icu.impl.duration.impl",
+      "com.ibm.icu.impl.links",
+      "com.ibm.icu.impl.locale",
+      "com.ibm.icu.impl.number",
+      "com.ibm.icu.impl.number.parse",
+      "com.ibm.icu.impl.number.range",
+      "com.ibm.icu.impl.personname",
+      "com.ibm.icu.impl.text",
+      "com.ibm.icu.impl.units",
+      "com.ibm.icu.lang",
+      "com.ibm.icu.math",
+      "com.ibm.icu.message2",
+      "com.ibm.icu.number",
+      "com.ibm.icu.segmenter",
+      "com.ibm.icu.text",
+      "com.ibm.icu.util"
     ],
     "com.squareup.okhttp3:logging-interceptor": [
       "okhttp3.logging"
@@ -4861,6 +5127,11 @@
       "coil3.svg",
       "coil3.svg.internal"
     ],
+    "javax.annotation:javax.annotation-api": [
+      "javax.annotation",
+      "javax.annotation.security",
+      "javax.annotation.sql"
+    ],
     "javax.inject:javax.inject": [
       "javax.inject"
     ],
@@ -4898,6 +5169,215 @@
       "org.junit.runners.parameterized",
       "org.junit.validator"
     ],
+    "org.bouncycastle:bcprov-jdk18on": [
+      "org.bouncycastle",
+      "org.bouncycastle.asn1",
+      "org.bouncycastle.asn1.anssi",
+      "org.bouncycastle.asn1.bc",
+      "org.bouncycastle.asn1.cryptopro",
+      "org.bouncycastle.asn1.gm",
+      "org.bouncycastle.asn1.iana",
+      "org.bouncycastle.asn1.nist",
+      "org.bouncycastle.asn1.ocsp",
+      "org.bouncycastle.asn1.pkcs",
+      "org.bouncycastle.asn1.plants",
+      "org.bouncycastle.asn1.sec",
+      "org.bouncycastle.asn1.teletrust",
+      "org.bouncycastle.asn1.ua",
+      "org.bouncycastle.asn1.util",
+      "org.bouncycastle.asn1.x500",
+      "org.bouncycastle.asn1.x500.style",
+      "org.bouncycastle.asn1.x509",
+      "org.bouncycastle.asn1.x509.qualified",
+      "org.bouncycastle.asn1.x509.sigi",
+      "org.bouncycastle.asn1.x9",
+      "org.bouncycastle.crypto",
+      "org.bouncycastle.crypto.agreement",
+      "org.bouncycastle.crypto.agreement.ecjpake",
+      "org.bouncycastle.crypto.agreement.jpake",
+      "org.bouncycastle.crypto.agreement.kdf",
+      "org.bouncycastle.crypto.agreement.owl",
+      "org.bouncycastle.crypto.agreement.srp",
+      "org.bouncycastle.crypto.bls",
+      "org.bouncycastle.crypto.commitments",
+      "org.bouncycastle.crypto.constraints",
+      "org.bouncycastle.crypto.digests",
+      "org.bouncycastle.crypto.ec",
+      "org.bouncycastle.crypto.encodings",
+      "org.bouncycastle.crypto.engines",
+      "org.bouncycastle.crypto.fpe",
+      "org.bouncycastle.crypto.generators",
+      "org.bouncycastle.crypto.hash2curve",
+      "org.bouncycastle.crypto.hash2curve.data",
+      "org.bouncycastle.crypto.hash2curve.impl",
+      "org.bouncycastle.crypto.hpke",
+      "org.bouncycastle.crypto.io",
+      "org.bouncycastle.crypto.kems",
+      "org.bouncycastle.crypto.kems.cmce",
+      "org.bouncycastle.crypto.kems.frodo",
+      "org.bouncycastle.crypto.kems.mlkem",
+      "org.bouncycastle.crypto.macs",
+      "org.bouncycastle.crypto.modes",
+      "org.bouncycastle.crypto.modes.gcm",
+      "org.bouncycastle.crypto.modes.kgcm",
+      "org.bouncycastle.crypto.paddings",
+      "org.bouncycastle.crypto.params",
+      "org.bouncycastle.crypto.parsers",
+      "org.bouncycastle.crypto.prng",
+      "org.bouncycastle.crypto.prng.drbg",
+      "org.bouncycastle.crypto.signers",
+      "org.bouncycastle.crypto.signers.lms",
+      "org.bouncycastle.crypto.signers.mldsa",
+      "org.bouncycastle.crypto.signers.slhdsa",
+      "org.bouncycastle.crypto.signers.xmss",
+      "org.bouncycastle.crypto.threshold",
+      "org.bouncycastle.crypto.tls",
+      "org.bouncycastle.crypto.util",
+      "org.bouncycastle.i18n",
+      "org.bouncycastle.i18n.filter",
+      "org.bouncycastle.internal.asn1.bsi",
+      "org.bouncycastle.internal.asn1.cms",
+      "org.bouncycastle.internal.asn1.cryptlib",
+      "org.bouncycastle.internal.asn1.eac",
+      "org.bouncycastle.internal.asn1.edec",
+      "org.bouncycastle.internal.asn1.gnu",
+      "org.bouncycastle.internal.asn1.isara",
+      "org.bouncycastle.internal.asn1.isismtt",
+      "org.bouncycastle.internal.asn1.iso",
+      "org.bouncycastle.internal.asn1.kisa",
+      "org.bouncycastle.internal.asn1.microsoft",
+      "org.bouncycastle.internal.asn1.misc",
+      "org.bouncycastle.internal.asn1.nsri",
+      "org.bouncycastle.internal.asn1.ntt",
+      "org.bouncycastle.internal.asn1.oiw",
+      "org.bouncycastle.internal.asn1.rosstandart",
+      "org.bouncycastle.jcajce",
+      "org.bouncycastle.jcajce.interfaces",
+      "org.bouncycastle.jcajce.io",
+      "org.bouncycastle.jcajce.provider.asymmetric",
+      "org.bouncycastle.jcajce.provider.asymmetric.cmce",
+      "org.bouncycastle.jcajce.provider.asymmetric.compositekem",
+      "org.bouncycastle.jcajce.provider.asymmetric.compositesignatures",
+      "org.bouncycastle.jcajce.provider.asymmetric.dh",
+      "org.bouncycastle.jcajce.provider.asymmetric.dsa",
+      "org.bouncycastle.jcajce.provider.asymmetric.dstu",
+      "org.bouncycastle.jcajce.provider.asymmetric.ec",
+      "org.bouncycastle.jcajce.provider.asymmetric.ecgost",
+      "org.bouncycastle.jcajce.provider.asymmetric.ecgost12",
+      "org.bouncycastle.jcajce.provider.asymmetric.edec",
+      "org.bouncycastle.jcajce.provider.asymmetric.elgamal",
+      "org.bouncycastle.jcajce.provider.asymmetric.frodokem",
+      "org.bouncycastle.jcajce.provider.asymmetric.gost",
+      "org.bouncycastle.jcajce.provider.asymmetric.ies",
+      "org.bouncycastle.jcajce.provider.asymmetric.mldsa",
+      "org.bouncycastle.jcajce.provider.asymmetric.mlkem",
+      "org.bouncycastle.jcajce.provider.asymmetric.rsa",
+      "org.bouncycastle.jcajce.provider.asymmetric.slhdsa",
+      "org.bouncycastle.jcajce.provider.asymmetric.sm9",
+      "org.bouncycastle.jcajce.provider.asymmetric.util",
+      "org.bouncycastle.jcajce.provider.asymmetric.x509",
+      "org.bouncycastle.jcajce.provider.config",
+      "org.bouncycastle.jcajce.provider.digest",
+      "org.bouncycastle.jcajce.provider.drbg",
+      "org.bouncycastle.jcajce.provider.kdf",
+      "org.bouncycastle.jcajce.provider.kdf.hkdf",
+      "org.bouncycastle.jcajce.provider.kdf.pbkdf2",
+      "org.bouncycastle.jcajce.provider.kdf.scrypt",
+      "org.bouncycastle.jcajce.provider.keystore",
+      "org.bouncycastle.jcajce.provider.keystore.bc",
+      "org.bouncycastle.jcajce.provider.keystore.bcfks",
+      "org.bouncycastle.jcajce.provider.keystore.pkcs12",
+      "org.bouncycastle.jcajce.provider.keystore.util",
+      "org.bouncycastle.jcajce.provider.symmetric",
+      "org.bouncycastle.jcajce.provider.symmetric.util",
+      "org.bouncycastle.jcajce.provider.util",
+      "org.bouncycastle.jcajce.spec",
+      "org.bouncycastle.jcajce.util",
+      "org.bouncycastle.jce",
+      "org.bouncycastle.jce.exception",
+      "org.bouncycastle.jce.interfaces",
+      "org.bouncycastle.jce.netscape",
+      "org.bouncycastle.jce.provider",
+      "org.bouncycastle.jce.spec",
+      "org.bouncycastle.ldap",
+      "org.bouncycastle.math",
+      "org.bouncycastle.math.ec",
+      "org.bouncycastle.math.ec.custom.djb",
+      "org.bouncycastle.math.ec.custom.gm",
+      "org.bouncycastle.math.ec.custom.sec",
+      "org.bouncycastle.math.ec.endo",
+      "org.bouncycastle.math.ec.rfc7748",
+      "org.bouncycastle.math.ec.rfc8032",
+      "org.bouncycastle.math.ec.sm9",
+      "org.bouncycastle.math.ec.tools",
+      "org.bouncycastle.math.field",
+      "org.bouncycastle.math.raw",
+      "org.bouncycastle.pqc.asn1",
+      "org.bouncycastle.pqc.crypto",
+      "org.bouncycastle.pqc.crypto.aimer",
+      "org.bouncycastle.pqc.crypto.faest",
+      "org.bouncycastle.pqc.crypto.falcon",
+      "org.bouncycastle.pqc.crypto.haetae",
+      "org.bouncycastle.pqc.crypto.hqc",
+      "org.bouncycastle.pqc.crypto.lms",
+      "org.bouncycastle.pqc.crypto.mayo",
+      "org.bouncycastle.pqc.crypto.mqom",
+      "org.bouncycastle.pqc.crypto.newhope",
+      "org.bouncycastle.pqc.crypto.ntru",
+      "org.bouncycastle.pqc.crypto.ntruplus",
+      "org.bouncycastle.pqc.crypto.ntruprime",
+      "org.bouncycastle.pqc.crypto.qruov",
+      "org.bouncycastle.pqc.crypto.saber",
+      "org.bouncycastle.pqc.crypto.sdith",
+      "org.bouncycastle.pqc.crypto.smaugt",
+      "org.bouncycastle.pqc.crypto.snova",
+      "org.bouncycastle.pqc.crypto.sphincs",
+      "org.bouncycastle.pqc.crypto.sqisign",
+      "org.bouncycastle.pqc.crypto.uov",
+      "org.bouncycastle.pqc.crypto.util",
+      "org.bouncycastle.pqc.crypto.xmss",
+      "org.bouncycastle.pqc.crypto.xwing",
+      "org.bouncycastle.pqc.jcajce.interfaces",
+      "org.bouncycastle.pqc.jcajce.provider",
+      "org.bouncycastle.pqc.jcajce.provider.aimer",
+      "org.bouncycastle.pqc.jcajce.provider.bike",
+      "org.bouncycastle.pqc.jcajce.provider.faest",
+      "org.bouncycastle.pqc.jcajce.provider.falcon",
+      "org.bouncycastle.pqc.jcajce.provider.haetae",
+      "org.bouncycastle.pqc.jcajce.provider.hqc",
+      "org.bouncycastle.pqc.jcajce.provider.lms",
+      "org.bouncycastle.pqc.jcajce.provider.mayo",
+      "org.bouncycastle.pqc.jcajce.provider.mqom",
+      "org.bouncycastle.pqc.jcajce.provider.newhope",
+      "org.bouncycastle.pqc.jcajce.provider.ntru",
+      "org.bouncycastle.pqc.jcajce.provider.ntruplus",
+      "org.bouncycastle.pqc.jcajce.provider.ntruprime",
+      "org.bouncycastle.pqc.jcajce.provider.qruov",
+      "org.bouncycastle.pqc.jcajce.provider.saber",
+      "org.bouncycastle.pqc.jcajce.provider.sdith",
+      "org.bouncycastle.pqc.jcajce.provider.smaugt",
+      "org.bouncycastle.pqc.jcajce.provider.snova",
+      "org.bouncycastle.pqc.jcajce.provider.sphincs",
+      "org.bouncycastle.pqc.jcajce.provider.sqisign",
+      "org.bouncycastle.pqc.jcajce.provider.uov",
+      "org.bouncycastle.pqc.jcajce.provider.util",
+      "org.bouncycastle.pqc.jcajce.provider.xmss",
+      "org.bouncycastle.pqc.jcajce.spec",
+      "org.bouncycastle.pqc.legacy.bike",
+      "org.bouncycastle.pqc.legacy.crystals.dilithium",
+      "org.bouncycastle.pqc.legacy.hawk",
+      "org.bouncycastle.pqc.legacy.sphincsplus",
+      "org.bouncycastle.pqc.math.ntru",
+      "org.bouncycastle.pqc.math.ntru.parameters",
+      "org.bouncycastle.util",
+      "org.bouncycastle.util.encoders",
+      "org.bouncycastle.util.io",
+      "org.bouncycastle.util.io.pem",
+      "org.bouncycastle.util.test",
+      "org.bouncycastle.x509",
+      "org.bouncycastle.x509.extension",
+      "org.bouncycastle.x509.util"
+    ],
     "org.checkerframework:checker-qual": [
       "org.checkerframework.checker.builder.qual",
       "org.checkerframework.checker.calledmethods.qual",
@@ -4929,6 +5409,13 @@
       "org.checkerframework.common.value.qual",
       "org.checkerframework.dataflow.qual",
       "org.checkerframework.framework.qual"
+    ],
+    "org.conscrypt:conscrypt-openjdk-uber": [
+      "org.conscrypt",
+      "org.conscrypt.ct",
+      "org.conscrypt.io",
+      "org.conscrypt.metrics",
+      "org.conscrypt.util"
     ],
     "org.hamcrest:hamcrest-core": [
       "org.hamcrest",
@@ -5089,6 +5576,102 @@
     ],
     "org.ow2.asm:asm-util": [
       "org.objectweb.asm.util"
+    ],
+    "org.robolectric:annotations": [
+      "org.robolectric.annotation",
+      "org.robolectric.annotation.experimental",
+      "org.robolectric.annotation.internal",
+      "org.robolectric.shadow.api",
+      "org.robolectric.versioning"
+    ],
+    "org.robolectric:junit": [
+      "org.robolectric.internal"
+    ],
+    "org.robolectric:nativeruntime": [
+      "org.robolectric.nativeruntime"
+    ],
+    "org.robolectric:pluginapi": [
+      "org.robolectric.internal.dependency",
+      "org.robolectric.pluginapi",
+      "org.robolectric.pluginapi.config",
+      "org.robolectric.pluginapi.perf"
+    ],
+    "org.robolectric:plugins-maven-dependency-resolver": [
+      "org.robolectric",
+      "org.robolectric.internal.dependency"
+    ],
+    "org.robolectric:resources": [
+      "org.robolectric.manifest",
+      "org.robolectric.res",
+      "org.robolectric.res.android",
+      "org.robolectric.res.builder"
+    ],
+    "org.robolectric:robolectric": [
+      "org.robolectric",
+      "org.robolectric.android",
+      "org.robolectric.android.internal",
+      "org.robolectric.internal",
+      "org.robolectric.internal.dependency",
+      "org.robolectric.junit.rules",
+      "org.robolectric.plugins",
+      "org.robolectric.plugins.config"
+    ],
+    "org.robolectric:sandbox": [
+      "org.robolectric.config",
+      "org.robolectric.fakes",
+      "org.robolectric.interceptors",
+      "org.robolectric.internal.bytecode",
+      "org.robolectric.sandbox",
+      "org.robolectric.util"
+    ],
+    "org.robolectric:shadowapi": [
+      "org.robolectric.annotation.internal",
+      "org.robolectric.config",
+      "org.robolectric.internal",
+      "org.robolectric.shadow.api",
+      "org.robolectric.util"
+    ],
+    "org.robolectric:shadows-framework": [
+      "android.webkit",
+      "org.robolectric",
+      "org.robolectric.android",
+      "org.robolectric.android.controller",
+      "org.robolectric.android.internal",
+      "org.robolectric.android.util.concurrent",
+      "org.robolectric.fakes",
+      "org.robolectric.shadows",
+      "org.robolectric.shadows.util"
+    ],
+    "org.robolectric:utils": [
+      "org.robolectric",
+      "org.robolectric.util",
+      "org.robolectric.util.inject"
+    ],
+    "org.robolectric:utils-reflector": [
+      "org.robolectric.util.reflector"
+    ],
+    "org.yaml:snakeyaml": [
+      "org.yaml.snakeyaml",
+      "org.yaml.snakeyaml.comments",
+      "org.yaml.snakeyaml.composer",
+      "org.yaml.snakeyaml.constructor",
+      "org.yaml.snakeyaml.emitter",
+      "org.yaml.snakeyaml.env",
+      "org.yaml.snakeyaml.error",
+      "org.yaml.snakeyaml.events",
+      "org.yaml.snakeyaml.external.com.google.gdata.util.common.base",
+      "org.yaml.snakeyaml.inspector",
+      "org.yaml.snakeyaml.internal",
+      "org.yaml.snakeyaml.introspector",
+      "org.yaml.snakeyaml.nodes",
+      "org.yaml.snakeyaml.parser",
+      "org.yaml.snakeyaml.reader",
+      "org.yaml.snakeyaml.representer",
+      "org.yaml.snakeyaml.resolver",
+      "org.yaml.snakeyaml.scanner",
+      "org.yaml.snakeyaml.serializer",
+      "org.yaml.snakeyaml.tokens",
+      "org.yaml.snakeyaml.util"
     ]
   },
   "repositories": {
@@ -5255,8 +5838,10 @@
       "androidx.work:work-runtime:aar"
     ],
     "https://repo1.maven.org/maven2/": [
+      "com.almworks.sqlite4java:sqlite4java",
       "com.caverock:androidsvg-aar:aar",
       "com.google.accompanist:accompanist-drawablepainter:aar",
+      "com.google.auto.value:auto-value-annotations",
       "com.google.code.findbugs:jsr305",
       "com.google.code.gson:gson",
       "com.google.errorprone:error_prone_annotations",
@@ -5264,7 +5849,9 @@
       "com.google.guava:guava",
       "com.google.guava:listenablefuture",
       "com.google.j2objc:j2objc-annotations",
+      "com.google.testparameterinjector:test-parameter-injector",
       "com.google.zxing:core",
+      "com.ibm.icu:icu4j",
       "com.squareup.okhttp3:logging-interceptor",
       "com.squareup.okhttp3:okhttp-android:aar",
       "com.squareup.okhttp3:okhttp-jvm",
@@ -5285,9 +5872,12 @@
       "io.coil-kt.coil3:coil-network-core-android:aar",
       "io.coil-kt.coil3:coil-network-okhttp-android:aar",
       "io.coil-kt.coil3:coil-svg-android:aar",
+      "javax.annotation:javax.annotation-api",
       "javax.inject:javax.inject",
       "junit:junit",
+      "org.bouncycastle:bcprov-jdk18on",
       "org.checkerframework:checker-qual",
+      "org.conscrypt:conscrypt-openjdk-uber",
       "org.hamcrest:hamcrest-core",
       "org.hamcrest:hamcrest-library",
       "org.jetbrains.androidx.lifecycle:lifecycle-common",
@@ -5359,7 +5949,20 @@
       "org.ow2.asm:asm-analysis",
       "org.ow2.asm:asm-commons",
       "org.ow2.asm:asm-tree",
-      "org.ow2.asm:asm-util"
+      "org.ow2.asm:asm-util",
+      "org.robolectric:annotations",
+      "org.robolectric:junit",
+      "org.robolectric:nativeruntime",
+      "org.robolectric:pluginapi",
+      "org.robolectric:plugins-maven-dependency-resolver",
+      "org.robolectric:resources",
+      "org.robolectric:robolectric",
+      "org.robolectric:sandbox",
+      "org.robolectric:shadowapi",
+      "org.robolectric:shadows-framework",
+      "org.robolectric:utils",
+      "org.robolectric:utils-reflector",
+      "org.yaml:snakeyaml"
     ]
   },
   "services": {
@@ -5409,6 +6012,12 @@
         "coil3.svg.internal.SvgDecoderServiceLoaderTarget"
       ]
     },
+    "org.bouncycastle:bcprov-jdk18on": {
+      "java.security.Provider": [
+        "org.bouncycastle.jce.provider.BouncyCastleProvider",
+        "org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider"
+      ]
+    },
     "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable": {
       "org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor": [
         "androidx.compose.compiler.plugins.kotlin.ComposeCommandLineProcessor"
@@ -5437,6 +6046,69 @@
       ],
       "kotlinx.coroutines.internal.MainDispatcherFactory": [
         "kotlinx.coroutines.test.internal.TestMainDispatcherFactory"
+      ]
+    },
+    "org.robolectric:nativeruntime": {
+      "org.robolectric.pluginapi.NativeRuntimeLoader": [
+        "org.robolectric.nativeruntime.DefaultNativeRuntimeLoader"
+      ]
+    },
+    "org.robolectric:robolectric": {
+      "androidx.test.internal.platform.ThreadChecker": [
+        "org.robolectric.android.internal.RobolectricThreadChecker"
+      ],
+      "androidx.test.internal.platform.app.ActivityInvoker": [
+        "org.robolectric.android.internal.LocalActivityInvoker"
+      ],
+      "androidx.test.internal.platform.content.PermissionGranter": [
+        "org.robolectric.android.internal.LocalPermissionGranter"
+      ],
+      "androidx.test.internal.platform.os.ControlledLooper": [
+        "org.robolectric.android.internal.LocalControlledLooper"
+      ],
+      "androidx.test.platform.ui.UiController": [
+        "org.robolectric.android.internal.LocalUiController"
+      ],
+      "org.robolectric.internal.dependency.DependencyResolver": [
+        "org.robolectric.plugins.LegacyDependencyResolver"
+      ],
+      "org.robolectric.pluginapi.SdkPicker": [
+        "org.robolectric.plugins.DefaultSdkPicker"
+      ],
+      "org.robolectric.pluginapi.SdkProvider": [
+        "org.robolectric.plugins.DefaultSdkProvider"
+      ],
+      "org.robolectric.pluginapi.config.ConfigurationStrategy": [
+        "org.robolectric.plugins.HierarchicalConfigurationStrategy"
+      ],
+      "org.robolectric.pluginapi.config.Configurer": [
+        "org.robolectric.plugins.ConfigConfigurer",
+        "org.robolectric.plugins.ConscryptModeConfigurer",
+        "org.robolectric.plugins.GetInstallerPackageNameModeConfigurer",
+        "org.robolectric.plugins.GraphicsModeConfigurer",
+        "org.robolectric.plugins.LazyApplicationConfigurer",
+        "org.robolectric.plugins.LooperModeConfigurer",
+        "org.robolectric.plugins.ResourcesModeConfigurer",
+        "org.robolectric.plugins.SQLiteModeConfigurer"
+      ],
+      "org.robolectric.pluginapi.config.GlobalConfigProvider": [
+        "org.robolectric.RobolectricTestRunner$DeprecatedTestRunnerDefaultConfigProvider"
+      ]
+    },
+    "org.robolectric:sandbox": {
+      "org.robolectric.internal.bytecode.ClassHandler": [
+        "org.robolectric.internal.bytecode.ShadowWrangler"
+      ],
+      "org.robolectric.internal.bytecode.ClassInstrumentor$Decorator": [
+        "org.robolectric.internal.bytecode.ShadowDecorator"
+      ]
+    },
+    "org.robolectric:shadows-framework": {
+      "org.robolectric.internal.ShadowProvider": [
+        "org.robolectric.Shadows"
+      ],
+      "org.robolectric.pluginapi.MethodHandleDecorator": [
+        "org.robolectric.shadows.ViewThreadChecker"
       ]
     }
   },

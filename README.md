@@ -132,14 +132,16 @@ Dependabot opens update PRs for the Gradle catalog, Bazel modules and GitHub Act
 | Job | What it checks |
 |---|---|
 | Build APK | `bazel build //app //app:instrumentation_tests_apk`, uploads the debug and test APKs |
-| Unit Tests | `bazel test //...` (pull requests: `--build_tests_only`) |
+| Unit Tests | `bazel test //...` (pull requests: `--build_tests_only`); fails if a test JVM's peak RSS is over 1 GB (`ci/test_rss.py`, the largest in the job summary) |
+| Gradle Unit Tests, Unit Test Counts | `./gradlew testDebugUnitTest`; fails if a module's unit test cases under Gradle differ from Bazel's, listing them (`ci/test_counts.py`, per-module counts in the job summary) |
+| Coverage | `bazel coverage //...`, uploads the lcov report; fails if line coverage is below `ci/coverage-floor.txt` or a pull request lowers that floor (`ci/coverage_floor.py`, per-module coverage in the job summary) |
 | Module Graph Check | Bazel analysis of `//...` (layer visibility) and buildifier |
 | Dependency Versions | Bazel resolves the same library versions as Gradle (`bazel/scripts/repin.py --check`) |
 | Android Platform | the Gradle build (what Android Studio syncs) still configures |
 | Krit | [Krit](https://github.com/kaeawc/krit) static analysis (Kotlin, Compose, manifest and resource rules), with its FIR checks compiling against the Gradle model (`kritExportModel`); findings not in `ci/krit-baseline.xml` fail the check and show as code scanning annotations. Krit's JVM and analysis caches are restored from `main` |
 | ktfmt, Validate XML, Validate Shell Scripts | formatting and static checks |
 | Diff APK from Base | [Diffuse](https://github.com/JakeWharton/diffuse) report commented on the PR, against the APK `main`'s run built for the PR's base commit |
-| Android UI Tests | the instrumentation tests on [emulator.wtf](https://emulator.wtf) |
+| Android UI Tests | the instrumentation tests on [emulator.wtf](https://emulator.wtf), sharded by test count, through the Android Test Orchestrator with app data cleared between tests; fails if fewer tests ran than `app/src/androidTest` declares (`ci/instrumented_tests.py`, counts in the job summary) |
 
 Every Bazel job restores the disk cache (action outputs) and the repository cache (downloads) that
 the last `main` run saved, so a pull request rebuilds only what it changed. On each push to `main`
@@ -151,6 +153,10 @@ SDK and Gazelle's modules, ~110 MB), which Bazel would otherwise refetch, and bu
 fetch tool for, in every job: about 13 s of each job's analysis. protoc comes prebuilt
 rather than compiled from C++ sources. A new push to a pull request cancels its previous run. Jobs that need the `EW_API_TOKEN` secret skip themselves where it isn't available
 (Dependabot runs, forks).
+
+emulator.wtf reuses a result for APKs it has already tested, so the Android UI Tests job can pass
+an unchanged APK on a cached result. [`ui-tests-daily.yml`](.github/workflows/ui-tests-daily.yml)
+builds `main`'s APKs once a day and runs every instrumented test with that cache off.
 
 ## Build and IDE tuning notes
 

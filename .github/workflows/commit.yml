@@ -26,7 +26,8 @@ jobs:
   # checks of the "Green Main" ruleset, so they stay stable.
   #
   # Every Bazel job restores the caches main last saved (.github/actions/bazel-setup), so a pull
-  # request rebuilds only what it changed. Two Bazel jobs build: Unit Tests and Build APK.
+  # request rebuilds only what it changed. Three Bazel jobs build: Unit Tests, Build APK and
+  # Coverage.
 
   android-platform:
     name: "Android Platform"
@@ -64,6 +65,21 @@ jobs:
       - name: "bazel test //..."
         run: bazel test --config=ci ${{ github.event_name == 'pull_request' && '--build_tests_only' || '' }} //...
 
+      # Android modules' tests (android_local_test) run in a transitioned configuration, so their
+      # logs are in another bazel-out/<configuration>/testlogs than bazel-testlogs points to.
+      # Gather every configuration's into one tree laid out by package.
+      - name: "Collect test logs"
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p testlogs
+          for logs in bazel-out/*/testlogs; do
+            (cd "$logs" && find . \( -name test.xml -o -name test.log \) -exec cp --parents {} "$GITHUB_WORKSPACE/testlogs/" \;)
+          done
+
+      # Each test JVM's peak RSS, largest first in the job summary; fails over 1 GB.
+      - name: "Unit test JVM peak RSS"
+        run: python3 ci/test_rss.py testlogs
+
       - name: "Store Bazel profile"
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -79,7 +95,120 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: bazel-testlogs
-          path: bazel-testlogs/**/test.log
+          path: testlogs/**/test.log
+
+      # For Unit Test Counts.
+      - name: "Store JUnit XML"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: bazel-junit-xml
+          path: testlogs/**/test.xml
+          if-no-files-found: error
+
+  # The unit tests through Gradle, which Android Studio runs. Their JUnit XML is compared with
+  # Bazel's in Unit Test Counts.
+  gradle-unit-tests:
+    name: "Gradle Unit Tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+
+      # testDebugUnitTest: Android modules' debug variant, and `test` in Kotlin/JVM modules
+      # (androidbuild.kotlin-jvm aliases it).
+      - uses: ./.github/actions/gradle-task-run
+        with:
+          gradle-tasks: "testDebugUnitTest"
+          reuse-configuration-cache: true
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: "Store JUnit XML"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-junit-xml
+          path: "**/build/test-results/*/TEST-*.xml"
+          if-no-files-found: error
+
+  # Bazel and Gradle must run the same unit tests in every module: fails when a module's test
+  # cases differ (a test class one build doesn't pick up), listing them (ci/test_counts.py,
+  # per-module counts in the job summary).
+  unit-test-counts:
+    name: "Unit Test Counts"
+    runs-on: ubuntu-latest
+    needs:
+      - unit-tests
+      - gradle-unit-tests
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: bazel-junit-xml
+          path: bazel-junit-xml
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: gradle-junit-xml
+          path: gradle-junit-xml
+
+      - name: "Bazel and Gradle ran the same unit tests"
+        run: python3 -B ci/test_counts.py bazel-junit-xml gradle-junit-xml
+
+  # Line coverage of the modules' sources from `bazel coverage` (lcov, uploaded as an artifact),
+  # checked against ci/coverage-floor.txt. Instrumented classes differ from Unit Tests' outputs,
+  # so this job compiles the modules again; third-party jars and tools come from the cache.
+  coverage:
+    name: "Coverage"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/bazel-setup
+
+      - name: "bazel coverage //..."
+        run: |
+          bazel coverage --config=ci //...
+          mkdir -p "$RUNNER_TEMP/coverage"
+          cp bazel-out/_coverage/_coverage_report.dat "$RUNNER_TEMP/coverage/lcov.info"
+
+      - name: "Store coverage report"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-lcov
+          path: ${{ runner.temp }}/coverage/lcov.info
+          if-no-files-found: ignore
+
+      # A pull request may raise the floor, never lower it: compare with the base branch's.
+      - name: "Base branch's coverage floor"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "refs/heads/$BASE_REF"
+          git show FETCH_HEAD:ci/coverage-floor.txt > "$RUNNER_TEMP/base-coverage-floor.txt" ||
+            rm -f "$RUNNER_TEMP/base-coverage-floor.txt"
+
+      - name: "Coverage floor"
+        run: |
+          python3 -B ci/coverage_floor.py check "$RUNNER_TEMP/coverage/lcov.info" ci/coverage-floor.txt \
+            --base-floor "$RUNNER_TEMP/base-coverage-floor.txt"
+
+      - name: "Store test logs"
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bazel-coverage-testlogs
+          # Every configuration's: Android modules' tests run in a transitioned one.
+          path: bazel-out/*/testlogs/**/test.log
 
   validate-xml:
     name: "Validate XML"
@@ -146,6 +275,13 @@ jobs:
       - name: "Git Checkout"
         uses: actions/checkout@v7
 
+      # bazel/versions.MODULE.bazel is generated from gradle/libs.versions.toml: fails when it's
+      # stale. No downloads: it only reuses the hashes already in the file.
+      - name: "Generated Bazel versions are current"
+        run: |
+          python3 -B -m unittest discover -s bazel/scripts -p '*_test.py'
+          python3 bazel/scripts/sync_versions.py --check
+
       - uses: actions/setup-java@v6
         with:
           distribution: "zulu"
@@ -156,7 +292,7 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       # Bazel must resolve the versions Gradle does (bazel/scripts/repin.py): fails when an
-      # artifact resolves older in maven_install.json, or MODULE.bazel and the catalog drifted.
+      # artifact resolves older in maven_install.json than Gradle resolves it.
       - name: "Bazel and Gradle resolve the same versions"
         run: python3 bazel/scripts/repin.py --check
 
@@ -430,19 +566,11 @@ jobs:
         with:
           name: test-apk
 
-      - name: "Run tests on emulator.wtf"
-        uses: emulator-wtf/run-tests@v1
+      # emulator.wtf reuses a result for APKs it has already tested; ui-tests-daily.yml runs
+      # main's APKs with that cache off once a day, so a stale pass can't hide a break.
+      - uses: ./.github/actions/emulator-wtf-tests
         with:
           api-token: ${{ secrets.EW_API_TOKEN }}
           app: app-debug.apk
           test: app-debug-androidTest.apk
-          outputs-dir: build/test-results
-          record-video: true
-
-      - name: "Publish Test Report"
-        uses: mikepenz/action-junit-report@v6
-        if: always() # always run even if the tests fail
-        with:
-          check_name: "UI Test Report"
-          report_paths: 'build/test-results/**/*.xml'
 

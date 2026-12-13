@@ -51,6 +51,8 @@ taskOutputs/
 # Bazel
 /bazel-*
 user.bazelrc
+# JUnit XML gathered from every configuration (docs/bazel.md, "Same tests as Gradle")
+/testlogs/
 
 # Krit analysis caches (krit.yml configures it; ci/validate_krit.sh runs it)
 .krit/
