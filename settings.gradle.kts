@@ -70,6 +70,7 @@ include(
     ":core:common",
     ":core:di",
     ":core:model",
+    ":core:nativehash",
     ":core:network",
     ":data:about",
     ":data:articles",
