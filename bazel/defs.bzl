@@ -123,8 +123,17 @@ def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
         ],
     )
     shards = (len(test_classes) + _CLASSES_PER_SHARD - 1) // _CLASSES_PER_SHARD
+
+    # An empty class, so :tests has srcs and its own tests.jar: `bazel coverage`'s test launcher
+    # merges that jar into the coverage metadata and fails when a java_test has none.
+    write_file(
+        name = "tests_jar_src",
+        out = "tests_jar/TestsJar.java",
+        content = ["final class TestsJar {}", ""],
+    )
     java_test(
         name = "tests",
+        srcs = [":tests_jar_src"],
         size = "small",
         test_class = suite_package + ".ModuleTests",
         shard_count = shards if shards > 1 else None,
