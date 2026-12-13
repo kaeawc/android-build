@@ -32,12 +32,14 @@ repository root. It's git-ignored and imported by `.bazelrc`.
 
 | Path | What |
 |---|---|
-| `MODULE.bazel` | Bazel modules, JDK 27, Kotlin 2.5.0, the Android SDK, and Maven artifacts |
+| `MODULE.bazel` | Bazel modules, JDK 27, the Kotlin toolchain, the Android SDK, and `@maven`'s settings |
+| `bazel/versions.MODULE.bazel` | Generated from `gradle/libs.versions.toml`: Maven artifacts and BOMs, kotlinc and the Build Tools API with their sha256s |
 | `maven_install.json` | Lock file for `@maven` |
 | `bazel/defs.bzl` | Module macros: `kt_jvm_module`, `kt_android_module`, `kt_android_application`, the Bazel counterparts of `build-logic`'s convention plugins |
 | `bazel/kotlin/` | Kotlin toolchain (language 2.4, Java 25 bytecode, project-wide opt-ins) and compiler plugins (Compose, kotlinx.serialization, Metro) |
 | `bazel/jdk/` | Temurin 27 as `remotejdk_27`, and the Java compile toolchain that runs javac on it |
 | `bazel/scripts/repin.py` | Repins `@maven` to the versions Gradle resolves (see below) |
+| `bazel/scripts/sync_versions.py` | Generates `bazel/versions.MODULE.bazel` from the catalog; `repin.py` runs it first |
 | `third_party/okhttp/` | OkHttp for every target: its Android variant (see below) |
 | `<module>/BUILD.bazel` | One per module: its dependencies and compiler plugins |
 
@@ -101,24 +103,25 @@ prebuilt (`rules_kotlin.jar`). Once a release includes it, delete the `archive_o
 
 ### Bumping Kotlin
 
-Gradle and Bazel pin Kotlin separately, and Dependabot only bumps the Gradle side. For a new
-Kotlin release, change all of these in one commit:
+`build-kotlin` in `gradle/libs.versions.toml` is the only Kotlin version. `bazel/scripts/sync_versions.py`
+(run by `repin.py`) moves kotlinc, the Build Tools API implementation, `kotlin-stdlib` and the
+Compose compiler plugin to it, and downloads the hashes Bazel checks: `kotlin-compiler-<version>.zip.sha256`
+from the JetBrains/kotlin GitHub release, and each of the nine Build Tools API jars, from Maven
+Central's Cloud Storage mirror (then Central), to hash. Dependabot groups the Kotlin plugins in
+one PR, and the Dependabot Repin workflow runs `repin.py` on it, so a patch release needs no manual
+commit.
 
-1. `gradle/libs.versions.toml`: `build-kotlin` (the Kotlin Gradle plugin, the Compose compiler
-   and serialization plugins), and `build-kotlin-language` if the language version moves.
-2. `MODULE.bazel`, Kotlin section: `kotlinc_version` (version, and the sha256 of
-   `kotlin-compiler-<version>.zip` from the JetBrains/kotlin GitHub release) and
-   `btapi_impl_version` (version, and the sha256 of each of its nine jars from
-   `repo1.maven.org/maven2/org/jetbrains/kotlin/<artifact>/<version>/`). Download and hash them
-   (`shasum -a 256`); bazel-contrib/rules_kotlin's `versions.bzl` lists the same hashes once it
-   upgrades.
-3. `MODULE.bazel`, `maven.install`: `kotlin-stdlib` and `kotlin-compose-compiler-plugin-embeddable`.
-4. `bazel/kotlin/BUILD.bazel`: `language_version` and `api_version`, kept equal to
+By hand, or for a language version change:
+
+1. `gradle/libs.versions.toml`: `build-kotlin`, and `build-kotlin-language` if the language
+   version moves.
+2. `bazel/kotlin/BUILD.bazel`: `language_version` and `api_version`, kept equal to
    `build-kotlin-language`. rules_kotlin only accepts versions it knows (`kotlin/internal/toolchains.bzl`
    at the pinned commit), so a new language version may need a newer `archive_override` commit.
-5. Check that the Metro compiler plugin (`metro` in the catalog) supports the release.
-6. Run `bazel/scripts/repin.py` (it realigns `kotlin-stdlib-common` and the rest of
-   `GRADLE_ALIGNMENT`), then `bazel build //app` and `./gradlew :app:assembleDebug`.
+3. Check that the Metro compiler plugin (`metro` in the catalog) supports the release.
+4. Run `bazel/scripts/repin.py` (it regenerates `bazel/versions.MODULE.bazel` and realigns
+   `kotlin-stdlib-common` and the rest of `GRADLE_ALIGNMENT`), then `bazel build //app` and
+   `./gradlew :app:assembleDebug`.
 
 ## JDK and bytecode level
 
@@ -130,9 +133,13 @@ Kotlin release, change all of these in one commit:
 
 ## Dependencies
 
-Maven artifacts are listed in `MODULE.bazel` and pinned in `maven_install.json`. The versions
-match `gradle/libs.versions.toml`; `repin.py` bumps an artifact `MODULE.bazel` declares older than
-Gradle resolves it.
+Versions live in `gradle/libs.versions.toml` only. `bazel/scripts/sync_versions.py` turns its
+`[libraries]` into `@maven`'s artifacts and BOMs in `bazel/versions.MODULE.bazel`, which
+`MODULE.bazel` includes; `maven_install.json` pins them. Adding a library is one line in the
+catalog and one in a `BUILD.bazel`. The script's tables cover the exceptions: `GRADLE_ONLY`
+(build-logic's plugins, desugaring), `BAZEL_VARIANTS` (multiplatform roots Bazel takes as their
+`-android`/`-jvm` artifact) and `BAZEL_ONLY` (artifacts Gradle gets from its plugins, at a catalog
+version, such as `bazel-asm`). CI's Dependency Versions job fails when the generated file is stale.
 
 **After changing artifacts, repin** (not plain `bazel run @maven//:pin`; see the alignment note
 below). CI's Dependency Versions job runs it with `--check`:
@@ -145,8 +152,7 @@ bazel/scripts/repin.py
 Dependabot Repin workflow (`.github/workflows/dependabot-repin.yml`) runs `repin.py` and pushes
 the result to the branch as a commit GitHub signs, through the `android-build-repin` GitHub App.
 Its private key is the Dependabot secret `REPIN_APP_PRIVATE_KEY` (runs Dependabot triggers can't
-read Actions secrets). A Kotlin bump still needs the steps in "Bumping Kotlin": `repin.py` stops
-on the kotlinc hashes, and the workflow fails until someone pushes them. Once the repin commit is
+read Actions secrets). Kotlin bumps go through it too (see "Bumping Kotlin"). Once the repin commit is
 on a branch, Dependabot stops rebasing that PR itself: when another bump lands first and the lock
 files conflict, comment `@dependabot recreate`, and the workflow repins the fresh branch.
 
@@ -166,8 +172,8 @@ Notes on how dependencies resolve differently from Gradle:
   at runtime (for example, an old `androidx.collection` crashed Compose with
   `ClassNotFoundException`). `repin.py` runs Gradle's dependency report for the app and pins
   every artifact Bazel would resolve differently in `GRADLE_ALIGNMENT` in `MODULE.bazel`. It
-  fails if an artifact listed in `MODULE.bazel` is older than what Gradle resolves, which means
-  the two version lists drifted.
+  fails if a declared artifact is older than what Gradle resolves (a `BAZEL_ONLY` artifact's
+  catalog version lags).
 - **One variant per library in the APK.** Bazel merges duplicate classes first-wins, without an
   error. `repin.py` redirects `-jvm` variants that Gradle replaces with `-android` ones
   (`GRADLE_VARIANTS`), for example `okhttp-jvm`, which `logging-interceptor` depends on.
@@ -176,6 +182,46 @@ Notes on how dependencies resolve differently from Gradle:
   classpath.
 - **Unit tests of Android modules** run on the plain JVM against `android.jar`, like Gradle's
   local unit tests without Robolectric.
+
+## Lock files
+
+`maven_install.json` and `maven_jvm_test_variants_install.json` pin every Maven artifact with its
+sha256 (`fail_if_repin_required`). `MODULE.bazel.lock` pins the module graph: CI runs with
+`--lockfile_mode=error` (`--config=ci`), so commit the lock file a local `bazel` command updates
+after a `bazel_dep` change.
+
+## Mirrors
+
+`bazel/downloader.cfg` (`--downloader_config` in `.bazelrc`) fetches Maven Central artifacts from
+Google's Cloud Storage mirror of Central first, then Central. The other hosts have no public mirror:
+`maven.google.com` / `dl.google.com` (AndroidX), GitHub release archives (rules_kotlin, kotlinc,
+protoc) and the Temurin JDK. Every download is checked against a pinned sha256, so any mirror
+must serve the same bytes.
+
+To fetch everything through a company Artifactory or Nexus, write a downloader config and point
+`user.bazelrc` at it (`common --downloader_config=/path/to/company.cfg`). It replaces
+`bazel/downloader.cfg`, so it lists every host:
+
+```
+rewrite repo1\.maven\.org/maven2/(.*) artifactory.example.com/maven-central/$1
+rewrite maven\.google\.com/(.*) artifactory.example.com/google-maven/$1
+rewrite dl\.google\.com/dl/android/maven2/(.*) artifactory.example.com/google-maven/$1
+rewrite github\.com/(.*) artifactory.example.com/github/$1
+block *
+allow artifactory.example.com
+```
+
+`maven.install`'s resolver (`bazel run @maven//:pin`) reads `repositories` in `MODULE.bazel`, not
+the downloader config: repin against a mirror by changing those URLs locally.
+
+## Blocked module bumps
+
+Dependabot bumps `bazel_dep`s weekly. These are held back (`ignore` in `.github/dependabot.yml`)
+until the blocker is fixed:
+
+| Module | Held at | Blocked by | Tracking |
+|---|---|---|---|
+| `rules_java` 10.x | 9.9.0 | rules_jvm_external 7.2 still loads `compatibility_proxy`, which rules_java 10.0.0 removed | #479 |
 
 ## Not covered by Bazel
 

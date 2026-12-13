@@ -146,6 +146,13 @@ jobs:
       - name: "Git Checkout"
         uses: actions/checkout@v7
 
+      # bazel/versions.MODULE.bazel is generated from gradle/libs.versions.toml: fails when it's
+      # stale. No downloads: it only reuses the hashes already in the file.
+      - name: "Generated Bazel versions are current"
+        run: |
+          python3 -B -m unittest discover -s bazel/scripts -p '*_test.py'
+          python3 bazel/scripts/sync_versions.py --check
+
       - uses: actions/setup-java@v6
         with:
           distribution: "zulu"
@@ -156,7 +163,7 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       # Bazel must resolve the versions Gradle does (bazel/scripts/repin.py): fails when an
-      # artifact resolves older in maven_install.json, or MODULE.bazel and the catalog drifted.
+      # artifact resolves older in maven_install.json than Gradle resolves it.
       - name: "Bazel and Gradle resolve the same versions"
         run: python3 bazel/scripts/repin.py --check
 
