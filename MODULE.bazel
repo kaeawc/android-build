@@ -23,10 +23,17 @@ bazel_dep(name = "rules_android", version = "0.8.2")
 # android_library compile with) run javac on rules_java's default runtime, JDK 25, which nothing
 # else here uses: every build extracted that JDK (~400 MB) for them. The patch runs them on the
 # tool runtime (--tool_java_runtime_version, JDK 27) like //bazel/jdk's toolchain.
+#
+# android_local_test has no _lcov_merger attribute, which Bazel needs to turn a test's coverage
+# into coverage.dat: under `bazel coverage`, Android modules' tests reported no lines. The second
+# patch adds it as rules_java's java_test declares it.
 single_version_override(
     module_name = "rules_android",
     patch_strip = 1,
-    patches = ["//bazel/patches:rules_android-resolved-java-toolchain.patch"],
+    patches = [
+        "//bazel/patches:rules_android-resolved-java-toolchain.patch",
+        "//bazel/patches:rules_android-local-test-lcov-merger.patch",
+    ],
 )
 
 # `bazel coverage` merges each Java test's runtime classpath for JaCoCo from a manifest that
@@ -226,6 +233,7 @@ GRADLE_ALIGNMENT = [
     "org.jetbrains.compose.ui:ui-util-android:1.12.2",
     "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0",
     "org.jetbrains.kotlinx:kotlinx-datetime:0.8.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
     "org.jetbrains:annotations:23.0.0",
 ]
 
@@ -238,6 +246,8 @@ maven.install(
         # Everything uses okhttp-android (see //third_party/okhttp); the root artifact is the
         # JVM variant under another name.
         "com.squareup.okhttp3:okhttp",
+        # Robolectric's native runtime (165 MB), fetched as an http_jar below instead.
+        "org.robolectric:nativeruntime-dist-compat",
     ],
     fail_if_repin_required = True,
     lock_file = "//:maven_install.json",
@@ -346,3 +356,30 @@ use_repo(maven, "maven_jvm_test_variants")
         "asm-util",
     ]
 ]
+
+# --- Robolectric ------------------------------------------------------------------------------
+
+# The Android framework jar Robolectric runs Android modules' unit tests on (android_local_test in
+# bazel/defs.bzl), pre-instrumented for the catalog's Robolectric version: the SDK
+# org.robolectric.plugins.DefaultSdkProvider maps the compileSdk to, at its PREINSTRUMENTED_VERSION.
+# Bump it with Robolectric. //bazel/robolectric points Robolectric at it, so tests never download.
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+http_jar = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_jar")
+
+http_file(
+    name = "robolectric_android_all_37",
+    downloaded_file_path = "android-all-instrumented-17-robolectric-16653203-i7.jar",
+    sha256 = "a0536dd688c5bd92c78f55c6f6e4e7565ada75534b196a62d9d3668485cdc4e9",
+    urls = ["https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/17-robolectric-16653203-i7/android-all-instrumented-17-robolectric-16653203-i7.jar"],
+)
+
+# Robolectric's native runtime (native SQLite and graphics), at the version
+# org.robolectric:nativeruntime depends on. It's excluded from @maven, whose pinning downloads
+# every artifact from Maven Central, which throttles a file this size; Bazel's downloader gets it
+# from the mirror in bazel/downloader.cfg. //bazel/robolectric adds it back at runtime.
+http_jar(
+    name = "robolectric_nativeruntime_dist_compat",
+    sha256 = "f25c88ce3a02c5f88cf2fb474c2e9c220ec5fa7ba3ac3deeef3d6d26d7861385",
+    urls = ["https://repo1.maven.org/maven2/org/robolectric/nativeruntime-dist-compat/1.0.20/nativeruntime-dist-compat-1.0.20.jar"],
+)

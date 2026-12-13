@@ -79,12 +79,23 @@ jobs:
       - uses: ./.github/actions/bazel-cache-save
         if: github.event_name == 'push'
 
+      # Android modules' tests (android_local_test) run in a transitioned configuration, so their
+      # logs are in another bazel-out/<configuration>/testlogs than bazel-testlogs points to.
+      # Gather every configuration's into one tree laid out by package.
+      - name: "Collect test logs"
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p testlogs
+          for logs in bazel-out/*/testlogs; do
+            (cd "$logs" && find . \( -name test.xml -o -name test.log \) -exec cp --parents {} "$GITHUB_WORKSPACE/testlogs/" \;)
+          done
+
       - name: "Store test logs"
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: bazel-testlogs
-          path: bazel-testlogs/**/test.log
+          path: testlogs/**/test.log
 
       # For Unit Test Counts.
       - name: "Store JUnit XML"
@@ -92,7 +103,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: bazel-junit-xml
-          path: bazel-testlogs/**/test.xml
+          path: testlogs/**/test.xml
           if-no-files-found: error
 
   # The unit tests through Gradle, which Android Studio runs. Their JUnit XML is compared with

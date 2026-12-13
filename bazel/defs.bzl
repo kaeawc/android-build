@@ -10,10 +10,12 @@ src/main/AndroidManifest.xml), so Android Studio's Gradle sync and Bazel read th
 
 Each macro defines the module's library as `:<package name>` (so `//core/model` works as a
 label), plus `:tests`, one JUnit 4 target (sharded by class count) that runs every *Test.kt class.
+Android modules' :tests is an android_local_test: Robolectric tests in it get the module's
+resources and merged manifest, and run offline on //bazel/robolectric's framework jar.
 """
 
 load("@bazel_skylib//rules:write_file.bzl", "write_file")
-load("@rules_android//android:rules.bzl", "android_binary")
+load("@rules_android//android:rules.bzl", "android_binary", "android_local_test")
 load("@rules_java//java:defs.bzl", "java_test")
 load("@rules_kotlin//kotlin:android.bzl", "kt_android_library")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
@@ -87,10 +89,12 @@ def _kotlin_name(name):
     """Quotes a package segment or class name for Kotlin source (it may be a keyword)."""
     return ".".join(["`%s`" % part for part in name.split(".")])
 
-def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
+def _unit_tests(library, deps, plugins, extra_deps = [], excludes = [], custom_package = None):
     """A test library compiled once, and one sharded JUnit target (:tests) for its classes.
 
     :tests runs every *Test.kt class in the library; run one with --test_filter=<class name>.
+    With custom_package (an Android module's namespace), :tests is an android_local_test, so
+    Robolectric tests see the library's resources; other tests run on the JVM as before.
     """
     srcs = native.glob(_TEST_SRCS, exclude = excludes, allow_empty = True)
     test_classes = [_test_class(src) for src in srcs if src.endswith("Test.kt")]
@@ -139,6 +143,23 @@ def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
         ],
     )
     shards = (len(test_classes) + _CLASSES_PER_SHARD - 1) // _CLASSES_PER_SHARD
+    if custom_package:
+        android_local_test(
+            name = "tests",
+            size = "small",
+            test_class = suite_package + ".ModuleTests",
+            shard_count = shards if shards > 1 else None,
+            jvm_flags = _TEST_JVM_FLAGS,
+            # The test's R class (in the module's package) carries the ids of the resource APK
+            # Robolectric loads, merged from the library and its dependencies.
+            custom_package = custom_package,
+            deps = [library],
+            robolectric_properties_file = "//bazel/robolectric:deps_properties",
+            data = ["//bazel/robolectric:android_all"],
+            # First, so tests load the -jvm variants of libraries the APK uses as -android.
+            runtime_deps = ["//third_party/jvm_test_variants", ":test_lib"],
+        )
+        return
     java_test(
         name = "tests",
         size = "small",
@@ -225,12 +246,14 @@ def kt_android_module(
         visibility = visibility or _layer_visibility(),
     )
 
-    # Like Gradle's Android unit tests: plain JVM tests that compile against android.jar.
+    # Like Gradle's Android unit tests: JVM tests that compile against android.jar, with the
+    # module's resources for those that run on Robolectric.
     _unit_tests(
         ":" + name,
         deps + exports + test_deps,
         _plugins(plugin_names),
         extra_deps = ["//bazel/android:android_jar_for_tests"],
+        custom_package = custom_package,
     )
 
 def _build_config(name, package, fields):

@@ -41,6 +41,7 @@ repository root. It's git-ignored and imported by `.bazelrc`.
 | `bazel/jdk/` | Temurin 27 as `remotejdk_27`, and the Java compile toolchain that runs javac on it |
 | `bazel/scripts/repin.py` | Repins `@maven` to the versions Gradle resolves (see below) |
 | `bazel/scripts/sync_versions.py` | Generates `bazel/versions.MODULE.bazel` from the catalog; `repin.py` runs it first |
+| `bazel/robolectric/` | Points Robolectric at its pinned Android framework jar, so Android modules' tests run offline |
 | `third_party/okhttp/` | OkHttp for every target: its Android variant (see below) |
 | `<module>/BUILD.bazel` | One per module: its dependencies and compiler plugins |
 
@@ -192,8 +193,20 @@ Notes on how dependencies resolve differently from Gradle:
   JVM unit tests still need those `-jvm` jars, because the Android variants call Android APIs.
   `//third_party/jvm_test_variants` (`JVM_TEST_VARIANTS`) puts them first on every unit test's
   classpath.
-- **Unit tests of Android modules** run on the plain JVM against `android.jar`, like Gradle's
-  local unit tests without Robolectric.
+- **Unit tests of Android modules** are an `android_local_test` (rules_android), like Gradle's
+  local unit tests with `isIncludeAndroidResources`. Tests compile against `android.jar` and run
+  on the JVM. A test class with `@RunWith(RobolectricTestRunner::class)` runs on Robolectric with
+  the module's resources and merged manifest, so `R.string.*` and `@Config(qualifiers = ...)` work
+  (`feature/widget`'s `WidgetResourcesTest`). Robolectric runs offline: its Android framework jar
+  (`android-all-instrumented`, ~250 MB) is an `http_file` in `MODULE.bazel` pinned by sha256, and
+  `//bazel/robolectric` maps it in `robolectric-deps.properties`. A module that adds Robolectric
+  tests puts `//bazel/robolectric` in `test_deps` (`libs.robolectric` in Gradle)
+  and `sdk=37` in `src/test/resources/robolectric.properties`. Its native runtime
+  (`nativeruntime-dist-compat`, 165 MB) is an `http_jar` too, kept out of `@maven`: pinning
+  downloads every artifact from Maven Central, which throttles files this size. When Robolectric
+  is bumped, update both jars' versions and sha256s: `android-all-instrumented` to what the new
+  release's `DefaultSdkProvider` maps SDK 37 to, the native runtime to what
+  `org.robolectric:nativeruntime` depends on.
 
 ## Lock files
 
@@ -240,10 +253,17 @@ when one is over 1 GB ([`ci/test_rss.py`](../ci/test_rss.py)). To read them loca
 Android Studio runs the unit tests through Gradle, so both builds must run the same ones. Bazel's
 `:tests` target picks up each module's `*Test.kt` classes (`bazel/defs.bzl`), Gradle every class in
 the test source set. CI's Gradle Unit Tests job runs `./gradlew testDebugUnitTest`, and Unit Test
-Counts compares its JUnit XML with Bazel's (`bazel-testlogs/**/test.xml`) through
-[`ci/test_counts.py`](../ci/test_counts.py). It fails when a module's test cases differ and lists
-the ones only one build ran. To run it locally after both test runs:
-`python3 ci/test_counts.py bazel-testlogs .`.
+Counts compares its JUnit XML with Bazel's through [`ci/test_counts.py`](../ci/test_counts.py). It
+fails when a module's test cases differ and lists the ones only one build ran. Android modules'
+tests (`android_local_test`) run in another configuration than `bazel-testlogs` points to, so CI
+first copies every `bazel-out/<configuration>/testlogs` into one tree. To run it locally after both
+test runs:
+
+```
+mkdir -p testlogs
+for logs in bazel-out/*/testlogs; do (cd "$logs" && find . -name test.xml -exec cp --parents {} "$OLDPWD/testlogs/" \;); done
+python3 ci/test_counts.py testlogs .
+```
 
 ## Mirrors
 
