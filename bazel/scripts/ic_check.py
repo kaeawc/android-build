@@ -178,7 +178,7 @@ class Bazel:
         self.builds += 1
         profile = self.workdir / f"{self.name}-{self.builds}.profile.json"
         command = [*self._startup(), "build", *self.flags, f"--profile={profile}", "--noslim_profile", *targets]
-        log(f"{self.name}: bazel build {' '.join(self.flags)} {' '.join(targets)}")
+        log(f"{self.name}: bazel build {' '.join(self.flags)} {' '.join(targets)} ({resources(self.workdir)})")
         start = time.monotonic()
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         seconds = time.monotonic() - start
@@ -323,7 +323,16 @@ def run(args: argparse.Namespace) -> int:
     edits = load_edits([SELF_TEST_EDIT] if args.self_test else args.edits)
     workdir = Path(args.workdir or tempfile.mkdtemp(prefix="ic_check."))
     workdir.mkdir(parents=True, exist_ok=True)
-    base_flags = ["--disk_cache=", "--noremote_accept_cached", "--noremote_upload_local_results", *args.bazel_flag]
+    # One worker per mnemonic (Javac, Aapt2, dexing...; KotlinCompile is one multiplex worker): with
+    # the default four, the incremental side's idle workers alone left 3 GB of a 16 GB GitHub
+    # runner for the reference build, and the runner died.
+    base_flags = [
+        "--disk_cache=",
+        "--noremote_accept_cached",
+        "--noremote_upload_local_results",
+        "--worker_max_instances=1",
+        *args.bazel_flag,
+    ]
     ic_flags = [*base_flags, "--config=ic-summary"] + (["--config=ic-sandboxed"] if args.sandboxed_workers else [])
     ic = Bazel("ic", workdir / "ic-output-base", ic_flags, workdir)
     strategy = [] if args.reference_strategy == "worker" else [f"--strategy=KotlinCompile={args.reference_strategy}"]
@@ -339,14 +348,16 @@ def run(args: argparse.Namespace) -> int:
     rows: list[Row] = []
     try:
         log(f"logs and output bases in {workdir}")
-        ic.build(targets)
+        # The reference side's cold build first, and its server stopped after every build: its
+        # workers keep no incremental state, so stopping them loses only memory. Two servers with
+        # their workers idle next to a cold build exhaust a 16 GB GitHub runner.
         reference.build(targets)
+        reference_root = reference.execution_root()
+        reference.shutdown()
+        ic.build(targets)
         jars = ic.kotlin_outputs(targets)
         log(f"comparing {len(jars)} Kotlin jars and the APKs' dex files")
-        ic_root, reference_root = ic.execution_root(), reference.execution_root()
-        # Its workers keep no incremental state, so only memory is lost by stopping them: two
-        # servers with their workers idle next to a build exhaust a 16 GB GitHub runner.
-        reference.shutdown()
+        ic_root = ic.execution_root()
         clean = snapshot(reference_root, jars)
         differences = compare(snapshot(ic_root, jars), clean)
         if differences:
