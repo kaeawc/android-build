@@ -174,11 +174,13 @@ class Bazel:
     def _startup(self) -> list[str]:
         return ["bazel", f"--output_base={self.output_base}", *self.startup]
 
-    def build(self, targets: list[str]) -> Build:
+    def build(self, targets: list[str], extra: tuple[str, ...] = ()) -> Build:
+        """extra: flags for this build only, ones that don't change action keys or the analysis cache."""
         self.builds += 1
         profile = self.workdir / f"{self.name}-{self.builds}.profile.json"
-        command = [*self._startup(), "build", *self.flags, f"--profile={profile}", "--noslim_profile", *targets]
-        log(f"{self.name}: bazel build {' '.join(self.flags)} {' '.join(targets)} ({resources(self.workdir)})")
+        flags = [*self.flags, *extra]
+        command = [*self._startup(), "build", *flags, f"--profile={profile}", "--noslim_profile", *targets]
+        log(f"{self.name}: bazel build {' '.join(flags)} {' '.join(targets)} ({resources(self.workdir)})")
         start = time.monotonic()
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         seconds = time.monotonic() - start
@@ -381,7 +383,10 @@ def run(args: argparse.Namespace) -> int:
                 tree.apply(change)
             ic_targets = [edit["self_test_target"]] if args.self_test else targets
             built = ic.build(ic_targets)
-            reference.build(targets)
+            # Two jobs: this build runs beside the ic server and its idle workers. Unlimited, it
+            # left 2.5 GiB of a 16 GB runner on the Linux job, and the sandboxed-workers job's
+            # runner lost contact late in its run, most likely out of memory.
+            reference.build(targets, extra=("--jobs=2",))
             reference.shutdown()
             jars_now = sorted(set(jars) | set(ic.kotlin_outputs(targets)))
             differences = compare(snapshot(ic_root, jars_now), snapshot(reference_root, jars_now))
