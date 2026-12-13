@@ -22,8 +22,8 @@ concurrency:
 
 jobs:
   # Bazel builds, tests and packages the app, and runs the instrumented UI tests; Gradle stays
-  # for Android Studio (Android Platform); Krit is the static analysis. Job names are the required
-  # checks of the "Green Main" ruleset, so they stay stable.
+  # for Android Studio (Android Platform); Krit is the static analysis, in Static checks. Job
+  # names are the required checks of the "Green Main" ruleset, so they stay stable.
   #
   # Every Bazel job restores the caches main last saved (.github/actions/bazel-setup), so a pull
   # request rebuilds only what it changed. Three Bazel jobs build: Unit Tests, Build APK and
@@ -133,44 +133,6 @@ jobs:
           name: bazel-coverage-testlogs
           path: bazel-testlogs/**/test.log
 
-  validate-xml:
-    name: "Validate XML"
-    runs-on: ubuntu-latest
-    steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
-
-      - name: "Run XMLStarlet"
-        shell: "bash"
-        run: |
-          sudo apt-get update
-          sudo apt-get install xmlstarlet
-          ci/validate_xml.sh
-
-  ktfmt:
-    name: "ktfmt"
-    runs-on: ubuntu-latest
-    steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
-
-      - name: "Run ktfmt"
-        shell: "bash"
-        run: |
-          INSTALL_KTFMT_WHEN_MISSING=true ONLY_TOUCHED_FILES=false ci/validate_ktfmt.sh
-
-  validate-shell-scripts:
-    name: "Validate Shell Scripts"
-    runs-on: ubuntu-latest
-    steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
-
-      - name: "Run ShellCheck"
-        shell: "bash"
-        run: |
-          ci/validate_shell_scripts.sh
-
   module-graph:
     name: "Module Graph Check"
     runs-on: ubuntu-latest
@@ -219,8 +181,11 @@ jobs:
       - name: "Bazel and Gradle resolve the same versions"
         run: python3 bazel/scripts/repin.py --check
 
-  krit:
-    name: "Krit"
+  # Validate XML, Validate Shell Scripts, ktfmt and Krit in one job: each job waits for a runner
+  # slot, and these four are short and independent (#465). The quick checks run first and don't
+  # stop Krit when they fail; the last step fails the job for any of them.
+  static-checks:
+    name: "Static checks"
     runs-on: ubuntu-latest
     env:
       # Krit's analysis caches: parse trees, the cross-file and type indexes, FIR verdicts and
@@ -249,6 +214,30 @@ jobs:
     steps:
       - name: "Git Checkout"
         uses: actions/checkout@v7
+
+      - name: "Validate XML"
+        id: validate-xml
+        continue-on-error: true
+        shell: "bash"
+        run: |
+          sudo apt-get update
+          sudo apt-get install xmlstarlet
+          ci/validate_xml.sh
+
+      - name: "Validate Shell Scripts"
+        id: validate-shell-scripts
+        continue-on-error: true
+        shell: "bash"
+        run: |
+          ci/validate_shell_scripts.sh
+
+      # Before setup-java: ktfmt runs on the runner's default JDK, as it did in its own job.
+      - name: "ktfmt"
+        id: ktfmt
+        continue-on-error: true
+        shell: "bash"
+        run: |
+          INSTALL_KTFMT_WHEN_MISSING=true ONLY_TOUCHED_FILES=false ci/validate_ktfmt.sh
 
       # Krit's FIR checks run the Kotlin compiler, which needs Java 21 or newer.
       - uses: actions/setup-java@v6
@@ -342,6 +331,23 @@ jobs:
         with:
           sarif_file: build/reports/krit.sarif
           category: krit
+
+      # continue-on-error keeps a quick check's failure from skipping Krit; this reports it.
+      - name: "Quick checks passed"
+        if: ${{ !cancelled() }}
+        env:
+          VALIDATE_XML: ${{ steps.validate-xml.outcome }}
+          VALIDATE_SHELL_SCRIPTS: ${{ steps.validate-shell-scripts.outcome }}
+          KTFMT: ${{ steps.ktfmt.outcome }}
+        run: |
+          failed=0
+          for check in "Validate XML=$VALIDATE_XML" "Validate Shell Scripts=$VALIDATE_SHELL_SCRIPTS" "ktfmt=$KTFMT"; do
+            if [[ "${check#*=}" != "success" ]]; then
+              echo "::error::${check%=*}: ${check#*=}"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
   # The app and the instrumentation tests APK in one build: they share most of their actions.
   build-apk:
