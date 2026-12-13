@@ -26,7 +26,8 @@ jobs:
   # names are the required checks of the "Green Main" ruleset, so they stay stable.
   #
   # Every Bazel job restores the caches main last saved (.github/actions/bazel-setup), so a pull
-  # request rebuilds only what it changed. Two Bazel jobs build: Unit Tests and Build APK.
+  # request rebuilds only what it changed. Three Bazel jobs build: Unit Tests, Build APK and
+  # Coverage.
 
   android-platform:
     name: "Android Platform"
@@ -79,6 +80,57 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: bazel-testlogs
+          path: bazel-testlogs/**/test.log
+
+  # Line coverage of the modules' sources from `bazel coverage` (lcov, uploaded as an artifact),
+  # checked against ci/coverage-floor.txt. Instrumented classes differ from Unit Tests' outputs,
+  # so this job compiles the modules again; third-party jars and tools come from the cache.
+  coverage:
+    name: "Coverage"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/bazel-setup
+
+      - name: "bazel coverage //..."
+        run: |
+          bazel coverage --config=ci //...
+          mkdir -p "$RUNNER_TEMP/coverage"
+          cp bazel-out/_coverage/_coverage_report.dat "$RUNNER_TEMP/coverage/lcov.info"
+
+      - name: "Store coverage report"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-lcov
+          path: ${{ runner.temp }}/coverage/lcov.info
+          if-no-files-found: ignore
+
+      # A pull request may raise the floor, never lower it: compare with the base branch's.
+      - name: "Base branch's coverage floor"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "refs/heads/$BASE_REF"
+          git show FETCH_HEAD:ci/coverage-floor.txt > "$RUNNER_TEMP/base-coverage-floor.txt" ||
+            rm -f "$RUNNER_TEMP/base-coverage-floor.txt"
+
+      - name: "Coverage floor"
+        run: |
+          python3 -B ci/coverage_floor.py check "$RUNNER_TEMP/coverage/lcov.info" ci/coverage-floor.txt \
+            --base-floor "$RUNNER_TEMP/base-coverage-floor.txt"
+
+      - name: "Store test logs"
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bazel-coverage-testlogs
           path: bazel-testlogs/**/test.log
 
   module-graph:
