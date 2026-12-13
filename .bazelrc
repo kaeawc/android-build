@@ -20,9 +20,10 @@ common --@androidsdk//:api_level=37.2
 # platforms are in //bazel/platforms). Debug builds: 64-bit ARM devices and x86_64 emulators.
 # --config=release is the release build (-c opt) with every ABI. Building C++ for Android needs
 # $ANDROID_NDK_HOME (r28+; see //bazel/ndk:extensions.bzl).
-common --android_platforms=@//bazel/platforms:arm64-v8a,@//bazel/platforms:x86_64
+# Canonical labels (@@//): rules_android resolves the values inside its own repository.
+common --android_platforms=@@//bazel/platforms:arm64-v8a,@@//bazel/platforms:x86_64
 common:release --compilation_mode=opt
-common:release --android_platforms=@//bazel/platforms:arm64-v8a,@//bazel/platforms:armeabi-v7a,@//bazel/platforms:x86_64
+common:release --android_platforms=@@//bazel/platforms:arm64-v8a,@@//bazel/platforms:armeabi-v7a,@@//bazel/platforms:x86_64
 
 # --- Kotlin ------------------------------------------------------------------------------------
 # Compile Kotlin through the Build Tools API, and let the persistent worker compile

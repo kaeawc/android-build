@@ -141,7 +141,7 @@ library with CMake (`externalNativeBuild`), so Android Studio sees it too.
 - **ABIs.** `--android_platforms` in `.bazelrc` picks them: arm64-v8a and x86_64 by default,
   plus armeabi-v7a with `--config=release`. rules_android names the APK's `lib/<dir>/` after the
   platform, so `//bazel/platforms` names its platforms after the ABIs. For one ABI, override it:
-  `bazel build //app --android_platforms=@//bazel/platforms:arm64-v8a`.
+  `bazel build //app --android_platforms=@@//bazel/platforms:arm64-v8a`.
 - **Per-ABI APKs.** One build makes one APK holding every ABI in `--android_platforms`; for an
   APK per ABI, build once per platform (each to its own output base or with a copy in between).
   Play bundles (`.aab`) split by ABI themselves.
