@@ -1,3 +1,7 @@
 # Line coverage floor (%) for `bazel coverage //...`, checked by ci/coverage_floor.py in CI's Coverage
 # job. Raise it when coverage rises; it can't be lowered (the job compares it with the base branch's).
-0.0
+#
+# Measured 58.7% (1752 of 2984 lines) when the floor was added. It's set lower because six feature
+# modules (about, articles, photography, projects, talks, settings) report no line data yet; their
+# Compose screens will add mostly uncovered lines once they do.
+50.0

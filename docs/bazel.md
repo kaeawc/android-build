@@ -209,6 +209,11 @@ broken coverage setup), or when a pull request lowers the floor: it only rises. 
 shows coverage per module, and the log says when coverage is a point or more above the floor, so
 raise it in the same pull request.
 
+Known gap: `feature/about`, `articles`, `photography`, `projects`, `talks` and `settings` (Compose
+modules with Metro) are listed in the report with no line data, so their lines count neither way.
+The other Compose modules (`foundation/designsystem`, `feature/widget`, `feature/saved`) are
+attributed.
+
 ## Mirrors
 
 `bazel/downloader.cfg` (`--downloader_config` in `.bazelrc`) fetches Maven Central artifacts from
