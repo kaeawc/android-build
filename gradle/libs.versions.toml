@@ -112,6 +112,7 @@ compose-material-adaptive-navigation-suite = { group = "androidx.compose.materia
 junit = { module = "junit:junit", version.ref = "test-junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "test-robolectric" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "test-roborazzi" }
+roborazzi-core = { module = "io.github.takahirom.roborazzi:roborazzi-core", version.ref = "test-roborazzi" }
 androidx-junit = { module = "androidx.test.ext:junit", version.ref = "test-androidx-junit" }
 androidx-espresso = { module = "androidx.test.espresso:espresso-core", version.ref = "test-androidx-espresso" }
 

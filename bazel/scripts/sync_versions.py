@@ -54,6 +54,7 @@ BAZEL_VARIANTS = {
     "io.coil-kt.coil3:coil-compose": "io.coil-kt.coil3:coil-compose-android",
     "io.coil-kt.coil3:coil-network-okhttp": "io.coil-kt.coil3:coil-network-okhttp-android",
     "io.coil-kt.coil3:coil-svg": "io.coil-kt.coil3:coil-svg-android",
+    "io.github.takahirom.roborazzi:roborazzi-core": "io.github.takahirom.roborazzi:roborazzi-core-android",
     # The root POM has no -jvm dependency (Gradle module metadata only).
     "org.jetbrains.kotlinx:kotlinx-datetime": "org.jetbrains.kotlinx:kotlinx-datetime-jvm",
 }
@@ -66,9 +67,8 @@ BAZEL_ONLY = {
     "org.jetbrains.kotlin:kotlin-stdlib": KOTLIN_VERSION_KEY,
     "org.jetbrains.kotlinx:kotlinx-coroutines-android": "build-kotlin-coroutines",
     "org.jetbrains.kotlinx:kotlinx-serialization-core": "kotlinx-serialization",
-    # Roborazzi's multiplatform roots hold only common metadata, and roborazzi-compose's POM
-    # names the roots: Gradle picks these variants from module metadata.
-    "io.github.takahirom.roborazzi:roborazzi-core-android": "test-roborazzi",
+    # roborazzi-compose's POM names roborazzi-painter's multiplatform root, which holds only common
+    # metadata: Gradle picks this variant from module metadata.
     "io.github.takahirom.roborazzi:roborazzi-painter-jvm": "test-roborazzi",
     # A newer ASM for rules_android's desugarer (MODULE.bazel overrides its ASM with these).
     "org.ow2.asm:asm": "bazel-asm",
