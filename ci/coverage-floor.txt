@@ -1,0 +1,3 @@
+# Line coverage floor (%) for `bazel coverage //...`, checked by ci/coverage_floor.py in CI's Coverage
+# job. Raise it when coverage rises; it can't be lowered (the job compares it with the base branch's).
+0.0
