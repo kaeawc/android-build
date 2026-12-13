@@ -1,0 +1,39 @@
+name: "UI Tests Daily"
+
+# The Commit workflow's Android UI Tests job lets emulator.wtf reuse a result for APKs it has
+# already tested, so an unchanged APK can pass on a stale result (a flaky test, a device image
+# update). Once a day this builds main's APKs and runs every instrumented test with that cache off.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write # the test report check
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ui-tests:
+    name: "Android UI Tests (no test cache)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/bazel-setup
+
+      - name: "bazel build //app //app:instrumentation_tests_apk"
+        run: bazel build --config=ci //app //app:instrumentation_tests_apk
+
+      - uses: ./.github/actions/emulator-wtf-tests
+        with:
+          api-token: ${{ secrets.EW_API_TOKEN }}
+          app: bazel-bin/app/app.apk
+          test: bazel-bin/app/instrumentation_tests_apk.apk
+          test-cache: "false"
+          check-name: "UI Test Report (no test cache)"

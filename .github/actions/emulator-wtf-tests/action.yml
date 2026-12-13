@@ -1,0 +1,63 @@
+name: "Instrumented tests on emulator.wtf"
+description: "Runs the app's instrumentation tests on emulator.wtf (sharded by test count, through the Android Test Orchestrator, app data cleared between tests), publishes the report and fails when fewer tests ran than app/src/androidTest declares."
+
+inputs:
+  api-token:
+    description: "The emulator.wtf API token."
+    required: true
+  app:
+    description: "The app APK."
+    required: true
+  test:
+    description: "The instrumentation tests APK."
+    required: true
+  test-cache:
+    description: "false re-runs every test even if emulator.wtf has a result for the same APKs."
+    required: false
+    default: "true"
+  check-name:
+    description: "The name of the test report check."
+    required: false
+    default: "UI Test Report"
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Check the test count script"
+      shell: bash
+      run: python3 -B -m unittest discover -s ci -p '*_test.py'
+
+    # One shard per 20 @Test methods (ci/instrumented_tests.py); empty, so unsharded, below 21.
+    - name: "Shard count"
+      id: shards
+      shell: bash
+      run: echo "num-shards=$(python3 ci/instrumented_tests.py shards app/src/androidTest)" >> "$GITHUB_OUTPUT"
+
+    - name: "Run tests on emulator.wtf"
+      uses: emulator-wtf/run-tests@v1
+      with:
+        api-token: ${{ inputs.api-token }}
+        app: ${{ inputs.app }}
+        test: ${{ inputs.test }}
+        use-orchestrator: true
+        clear-package-data: true
+        num-shards: ${{ steps.shards.outputs.num-shards }}
+        test-cache: ${{ inputs.test-cache }}
+        # Only the merged report, so each test case is counted once below.
+        outputs: merged_results_xml
+        outputs-dir: build/test-results
+        record-video: true
+
+    - name: "Publish Test Report"
+      uses: mikepenz/action-junit-report@v6
+      if: ${{ !cancelled() }}
+      with:
+        check_name: ${{ inputs.check-name }}
+        report_paths: 'build/test-results/**/*.xml'
+
+    # A run that executed fewer tests than the sources declare (a filter, a crashed shard) fails
+    # here; the counts go to the job summary.
+    - name: "Every instrumented test ran"
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: python3 ci/instrumented_tests.py check app/src/androidTest build/test-results
