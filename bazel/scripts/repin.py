@@ -13,15 +13,15 @@ So this script treats Gradle's resolution of the app as the source of truth. It 
 (in GRADLE_ALIGNMENT in MODULE.bazel) every artifact that resolved older than Gradle resolves
 it, every artifact in a strict-range conflict, AndroidX roots that resolved older than their
 -android artifact, and -android/-jvm variants Gradle uses that Bazel never fetched, until nothing
-changes. An artifact declared in MODULE.bazel older than Gradle's version (MODULE.bazel and
-gradle/libs.versions.toml drifted) is bumped first; --check reports it instead. A Kotlin bump
-also needs new kotlinc sha256s in MODULE.bazel, which this script can't produce: it stops and
-says so.
+changes. It first regenerates bazel/versions.MODULE.bazel from gradle/libs.versions.toml
+(sync_versions.py: the declared artifacts, BOMs, and kotlinc with its hashes), so a catalog bump,
+Kotlin included, needs nothing else. A declared artifact older than Gradle resolves it (a Bazel-only
+artifact's catalog version lags) fails: raise its version in the catalog.
 
 CI runs this on Dependabot pull requests and pushes the result (.github/workflows/dependabot-repin.yml).
 
 Usage (from the repository root):
-    bazel/scripts/repin.py           bump declared artifacts, repin and update GRADLE_ALIGNMENT
+    bazel/scripts/repin.py           regenerate versions.MODULE.bazel, repin, update GRADLE_ALIGNMENT
     bazel/scripts/repin.py --check   only report what would change (exit 1 if anything would)
 """
 
@@ -33,8 +33,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# No __pycache__ beside the script: the Dependabot Repin workflow rejects files outside its list.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sync_versions  # noqa: E402
+
 MODULE = Path("MODULE.bazel")
-CATALOG = Path("gradle/libs.versions.toml")
+GENERATED = sync_versions.GENERATED
 LOCK = Path("maven_install.json")
 JVM_TEST_VARIANTS_BUILD = Path("third_party/jvm_test_variants/BUILD.bazel")
 LIST_RE = re.compile(r"(GRADLE_ALIGNMENT = \[\n)(.*?)(\])", re.S)
@@ -153,45 +158,13 @@ def sync_jvm_test_variants(variants, write):
 
 
 def declared_artifacts():
-    """group:artifact -> version for the artifacts MODULE.bazel lists directly (not the generated
-    GRADLE_ALIGNMENT and JVM_TEST_VARIANTS, which a repin rewrites)."""
-    text = JVM_TEST_RE.sub("", LIST_RE.sub("", MODULE.read_text()))
+    """group:artifact -> version for the artifacts Bazel declares (bazel/versions.MODULE.bazel,
+    generated from the catalog; not GRADLE_ALIGNMENT, which a repin rewrites). BOM-managed
+    artifacts have no version and aren't listed."""
     return {
         f"{group}:{artifact}": version
-        for group, artifact, version in re.findall(r'"([\w.\-]+):([\w.\-]+):([\w.\-]+)"', text)
+        for group, artifact, version in re.findall(r'"([\w.\-]+):([\w.\-]+):([\w.\-]+)"', GENERATED.read_text())
     }
-
-
-def update_declared(drift, gradle):
-    """Bumps artifacts MODULE.bazel declares to the version Gradle resolves (a Gradle-only
-    Dependabot update leaves them behind), and the artifacts of the same group declared at the
-    same version that Gradle doesn't resolve: its app report doesn't list compiler plugins such as
-    Metro's. An artifact Gradle does resolve keeps its own version."""
-    text = MODULE.read_text()
-    bumps = dict(drift)
-    for coords, (version, wanted) in drift.items():
-        group = coords.split(":")[0]
-        for other, declared in declared_artifacts().items():
-            if other.split(":")[0] == group and declared == version and gradle_version_for(other, gradle) is None:
-                bumps.setdefault(other, (version, wanted))
-    for coords, (version, wanted) in sorted(bumps.items()):
-        print(f"Updating MODULE.bazel: {coords} {version} -> {wanted}")
-        text = text.replace(f'"{coords}:{version}"', f'"{coords}:{wanted}"')
-    MODULE.write_text(text)
-
-
-def kotlin_toolchain_drift():
-    """A message when the catalog's Kotlin and the kotlinc MODULE.bazel pins differ. Their
-    sha256s (kotlinc_version, btapi_impl_version) must be updated by hand: docs/bazel.md,
-    "Bumping Kotlin"."""
-    catalog = re.search(r'^build-kotlin = "([^"]+)"', CATALOG.read_text(), re.M)
-    module = re.search(r'kotlinc_version\([^)]*version = "([^"]+)"', MODULE.read_text(), re.S)
-    if catalog and module and catalog.group(1) != module.group(1):
-        return (
-            f"Kotlin is {catalog.group(1)} in {CATALOG} but kotlinc is {module.group(1)} in MODULE.bazel: "
-            'update kotlinc_version and btapi_impl_version by hand (docs/bazel.md, "Bumping Kotlin")'
-        )
-    return None
 
 
 def locked_versions():
@@ -287,6 +260,9 @@ def main():
     parser.add_argument("--check", action="store_true", help="report only; exit 1 if anything would change")
     args = parser.parse_args()
 
+    if sync_versions.main(["--check"] if args.check else []) != 0:
+        return 1
+
     gradle = gradle_versions()
     declared = declared_artifacts()
     drift = {
@@ -296,15 +272,8 @@ def main():
         and version_key(gradle_version_for(coords, gradle)) > version_key(version)
     }
     for coords, (version, wanted) in sorted(drift.items()):
-        print(f"MODULE.bazel declares {coords}:{version}, Gradle resolves {wanted}: update MODULE.bazel")
-    if drift and args.check:
-        return 1
+        print(f"{GENERATED} declares {coords}:{version}, Gradle resolves {wanted}: raise it in {sync_versions.CATALOG}")
     if drift:
-        update_declared(drift, gradle)
-        declared = declared_artifacts()
-    kotlin = kotlin_toolchain_drift()
-    if kotlin:
-        print(kotlin)
         return 1
 
     pins = read_pins()

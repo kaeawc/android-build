@@ -2,8 +2,9 @@ name: "Dependabot Repin"
 
 # A Dependabot bump of gradle/libs.versions.toml fails "Dependency Versions" until Bazel resolves
 # the same versions (bazel/scripts/repin.py). This repins on the Dependabot branch and pushes the
-# result as a signed commit, which reruns CI. Kotlin bumps also need new kotlinc sha256s in
-# MODULE.bazel: repin.py stops and says so, and a person finishes the PR (docs/bazel.md).
+# result as a signed commit, which reruns CI. repin.py first regenerates bazel/versions.MODULE.bazel
+# from the catalog (sync_versions.py), downloading kotlinc's and the Build Tools API jars' hashes on
+# a Kotlin bump, so Kotlin PRs need no manual commit either (docs/bazel.md).
 #
 # The repin job runs Gradle and Bazel with no secrets and read-only permissions; only the push job
 # holds a token, from the android-build-repin GitHub App (its key is the Dependabot secret
@@ -28,6 +29,7 @@ env:
   REPIN_APP_ID: "6119288"
   REPIN_FILES: >-
     MODULE.bazel
+    bazel/versions.MODULE.bazel
     maven_install.json
     maven_jvm_test_variants_install.json
     third_party/jvm_test_variants/BUILD.bazel

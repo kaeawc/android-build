@@ -46,5 +46,8 @@ test --test_output=errors
 # CI: compact, colored logs. (CI compiles each target once, so incremental state is never created.)
 build:ci --show_progress_rate_limit=30
 build:ci --color=yes
+# CI fails when MODULE.bazel.lock is stale instead of updating it: run any bazel command locally
+# (the default --lockfile_mode=update) and commit the lock file with the change.
+common:ci --lockfile_mode=error
 
 try-import %workspace%/user.bazelrc
