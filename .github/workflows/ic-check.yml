@@ -58,9 +58,10 @@ jobs:
         uses: actions/checkout@v7
 
       # Two output bases of //... don't fit next to the runner image's preinstalled toolchains.
+      # (Not /usr/local/lib/node_modules: the image's bazel is the npm bazelisk there.)
       - name: "Free disk space"
         if: runner.os == 'Linux'
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
 
       # The check builds without a disk cache: a cached output would hide the compilation it checks.
       - uses: ./.github/actions/bazel-setup

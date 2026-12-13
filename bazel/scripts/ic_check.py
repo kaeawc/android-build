@@ -39,6 +39,7 @@ import gzip
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -215,7 +216,8 @@ class Bazel:
         return sorted(j for j in jars if j.endswith(".jar"))
 
     def shutdown(self) -> None:
-        subprocess.run([*self._startup(), "shutdown"], check=False)
+        if shutil.which("bazel"):
+            subprocess.run([*self._startup(), "shutdown"], check=False)
 
 
 def kotlin_compile_ms(profile: Path) -> int:
@@ -401,6 +403,8 @@ def main() -> int:
     args = parser.parse_args()
     if not EDITS_DIR.is_dir():
         sys.exit("Run from the repository root.")
+    if not shutil.which("bazel"):
+        sys.exit("bazel isn't on PATH (install Bazelisk as bazel).")
     try:
         return run(args)
     except (RuntimeError, ValueError, subprocess.CalledProcessError) as error:
