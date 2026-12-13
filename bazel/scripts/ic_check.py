@@ -7,8 +7,9 @@ were the clean one. This script proves, for a fixed list of edits (bazel/ic-edit
 doesn't:
 
 1. Two output bases build the same targets. The incremental side ("ic") uses the persistent workers
-   as .bazelrc configures them. The reference side compiles Kotlin without workers
-   (--strategy=KotlinCompile=sandboxed), so nothing in it is ever compiled incrementally. Neither
+   as .bazelrc configures them. The reference side reads a copy of .bazelrc without the
+   incremental compilation flags (--noworkspace_rc), so its workers compile every action from
+   scratch and nothing in it is ever compiled incrementally. Neither
    side reads or writes a disk or remote cache.
 2. Warm-up: a comment is added to one source of every Kotlin source set, built, then removed and
    built again. A worker's first compilation of a target is a plain one and its second sets up the
@@ -162,15 +163,16 @@ def warm_up_changes() -> list[dict]:
 
 
 class Bazel:
-    def __init__(self, name: str, output_base: Path, flags: list[str], workdir: Path) -> None:
+    def __init__(self, name: str, output_base: Path, flags: list[str], workdir: Path, startup: list[str] = ()) -> None:
         self.name = name
+        self.startup = list(startup)
         self.output_base = output_base
         self.flags = flags
         self.workdir = workdir
         self.builds = 0
 
     def _startup(self) -> list[str]:
-        return ["bazel", f"--output_base={self.output_base}"]
+        return ["bazel", f"--output_base={self.output_base}", *self.startup]
 
     def build(self, targets: list[str]) -> Build:
         self.builds += 1
@@ -181,6 +183,7 @@ class Bazel:
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         seconds = time.monotonic() - start
         (self.workdir / f"{self.name}-{self.builds}.log").write_text(result.stdout)
+        log(f"{self.name}: {seconds:.0f} s; {resources(self.workdir)}")
         if result.returncode != 0:
             print(result.stdout[-20000:], file=sys.stderr)
             raise RuntimeError(f"{self.name}: bazel build failed ({result.returncode})")
@@ -218,6 +221,31 @@ class Bazel:
     def shutdown(self) -> None:
         if shutil.which("bazel"):
             subprocess.run([*self._startup(), "shutdown"], check=False)
+
+
+def resources(path: Path) -> str:
+    """Free disk and memory, so a runner that runs out of either says which."""
+    free = shutil.disk_usage(path).free / 2**30
+    memory = "?"
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                memory = f"{int(line.split()[1]) / 2**20:.1f}"
+    except OSError:
+        pass
+    return f"{free:.1f} GiB disk free, {memory} GiB memory available"
+
+
+def reference_bazelrc(workdir: Path) -> Path:
+    """.bazelrc without the lines that make the Kotlin worker compile incrementally."""
+    lines = Path(".bazelrc").read_text().splitlines(keepends=True)
+    kept = [line for line in lines if "experimental_incremental_compilation" not in line]
+    if len(kept) == len(lines):
+        raise RuntimeError(".bazelrc has no incremental compilation flag to leave out of the reference side")
+    workspace = str(Path.cwd())
+    rc = workdir / "reference.bazelrc"
+    rc.write_text("".join(kept).replace("%workspace%", workspace))
+    return rc
 
 
 def kotlin_compile_ms(profile: Path) -> int:
@@ -298,11 +326,13 @@ def run(args: argparse.Namespace) -> int:
     base_flags = ["--disk_cache=", "--noremote_accept_cached", "--noremote_upload_local_results", *args.bazel_flag]
     ic_flags = [*base_flags, "--config=ic-summary"] + (["--config=ic-sandboxed"] if args.sandboxed_workers else [])
     ic = Bazel("ic", workdir / "ic-output-base", ic_flags, workdir)
+    strategy = [] if args.reference_strategy == "worker" else [f"--strategy=KotlinCompile={args.reference_strategy}"]
     reference = Bazel(
         "reference",
         workdir / "reference-output-base",
-        [*base_flags, f"--strategy=KotlinCompile={args.reference_strategy}"],
+        [*base_flags, *strategy],
         workdir,
+        startup=["--noworkspace_rc", f"--bazelrc={reference_bazelrc(workdir)}"],
     )
     targets = args.targets
     tree = Tree()
@@ -396,7 +426,7 @@ def main() -> int:
     parser.add_argument("--sandboxed-workers", action="store_true", help="ic side with --config=ic-sandboxed")
     parser.add_argument("--self-test", action="store_true", help="prove stale dependents are reported")
     parser.add_argument("--no-warm-up", action="store_true", help="skip the warm-up builds")
-    parser.add_argument("--reference-strategy", default="sandboxed", help="KotlinCompile strategy of the reference side")
+    parser.add_argument("--reference-strategy", default="worker", help="KotlinCompile strategy of the reference side (worker: without incremental compilation)")
     parser.add_argument("--bazel-flag", action="append", default=[], help="extra flag for every build (repeatable)")
     parser.add_argument("--workdir", help="output bases, logs and profiles (default: a new temporary directory)")
     parser.add_argument("--keep-servers", action="store_true", help="leave both Bazel servers running")

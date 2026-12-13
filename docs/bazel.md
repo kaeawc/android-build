@@ -100,8 +100,10 @@ added to a `@Serializable` class, a Metro `@Provides` body, a file added, delete
 class moved between files, and a resource-only edit.
 
 It builds the targets in two output bases: one compiles Kotlin in the persistent workers as
-`.bazelrc` sets them up, the other without workers (`--strategy=KotlinCompile=sandboxed`), so it
-never compiles incrementally. Neither uses a disk or remote cache. After a warm-up that gives every
+`.bazelrc` sets them up, the other with a copy of `.bazelrc` without the incremental compilation
+flags, so its workers compile every action from scratch. (`--reference-strategy=sandboxed` compiles
+the reference side without workers instead: one JVM per action, too slow and memory-hungry for
+`//...` on a GitHub runner.) Neither uses a disk or remote cache. After a warm-up that gives every
 target incremental state, it applies each edit, builds both sides and compares every Kotlin jar
 (entry contents, not timestamps) and the APK's `classes*.dex`, then restores the tree and compares
 again. Any difference fails.
