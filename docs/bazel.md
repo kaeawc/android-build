@@ -225,6 +225,16 @@ modules with Metro) are listed in the report with no line data, so their lines c
 The other Compose modules (`foundation/designsystem`, `feature/widget`, `feature/saved`) are
 attributed.
 
+## Same tests as Gradle
+
+Android Studio runs the unit tests through Gradle, so both builds must run the same ones. Bazel's
+`:tests` target picks up each module's `*Test.kt` classes (`bazel/defs.bzl`), Gradle every class in
+the test source set. CI's Gradle Unit Tests job runs `./gradlew testDebugUnitTest`, and Unit Test
+Counts compares its JUnit XML with Bazel's (`bazel-testlogs/**/test.xml`) through
+[`ci/test_counts.py`](../ci/test_counts.py). It fails when a module's test cases differ and lists
+the ones only one build ran. To run it locally after both test runs:
+`python3 ci/test_counts.py bazel-testlogs .`.
+
 ## Mirrors
 
 `bazel/downloader.cfg` (`--downloader_config` in `.bazelrc`) fetches Maven Central artifacts from
