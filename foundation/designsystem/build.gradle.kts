@@ -37,5 +37,10 @@ dependencies {
     implementation(libs.bundles.compose.ui)
     implementation(libs.compose.foundation)
 
+    testImplementation(libs.compose.ui.junit)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    // ComponentActivity for createComposeRule(), merged into the unit tests' manifest.
+    debugImplementation(libs.compose.ui.test.manifest)
 }

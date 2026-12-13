@@ -213,6 +213,24 @@ Notes on how dependencies resolve differently from Gradle:
   `debugImplementation` of `libs.compose.ui.test.manifest`). An Android module's `test_deps` are also
   its `android_local_test`'s `deps`, so `ui-test-manifest`'s `ComponentActivity` merges into the
   test's manifest.
+- **Screenshot tests** are Compose UI tests that compare a node's image with a golden PNG in the
+  module's `src/test/screenshots/` (Roborazzi, rendered by Robolectric's native graphics):
+  `foundation/designsystem`'s `ComponentScreenshotTest`, the design-system components in light and
+  dark. The comparison has no tolerance: a changed pixel fails (`onePixelChangeFails`). The module
+  puts `//bazel/robolectric:screenshot_test` in `test_deps` (Gradle: also `libs.roborazzi`). Goldens
+  are data of the module's tests, so editing one re-runs them.
+  - Record or update goldens from the repository root with
+    `ANDROIDBUILD_RECORD_SCREENSHOTS=$PWD bazel test --config=record-screenshots //foundation/designsystem:tests`,
+    which writes them into the workspace (the tests run unsandboxed and uncached), then commit
+    them. Gradle records with `ANDROIDBUILD_RECORD_SCREENSHOTS=. ./gradlew --no-daemon
+    :foundation:designsystem:testDebugUnitTest`.
+  - A failing comparison writes the golden, the new image and their diff under `roborazzi/` in the
+    test's undeclared outputs (`bazel-out/*/testlogs/foundation/designsystem/tests/**/test.outputs/`;
+    CI's Unit Tests job uploads them as `bazel-test-outputs` when it fails), and under
+    `build/outputs/roborazzi` in Gradle.
+  - Goldens are Linux only: they're recorded on Linux, where CI compares them. Text can render
+    differently on macOS, so record on Linux (or in a Linux container) and expect macOS runs of
+    these tests to fail.
 
 ## Lock files
 

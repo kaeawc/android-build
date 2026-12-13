@@ -81,6 +81,9 @@ _CLASSES_PER_SHARD = 3
 # Each test JVM's heap cap, so parallel test shards fit a small CI VM.
 _TEST_JVM_FLAGS = ["-Xmx512m"]
 
+# A module's screenshot test goldens (see //bazel/robolectric:screenshot_test).
+_SCREENSHOTS = "src/test/screenshots"
+
 # Each module's suite prints this, then its JVM's peak RSS ("VmHWM: <n> kB"), to test.log after its
 # last test. ci/test_rss.py looks for the same marker.
 _PEAK_RSS_MARKER = "androidbuild.test-jvm-peak-rss"
@@ -153,18 +156,21 @@ def _unit_tests(
     )
     shards = (len(test_classes) + _CLASSES_PER_SHARD - 1) // _CLASSES_PER_SHARD
     if custom_package:
+        # Screenshot tests' goldens (Roborazzi), and their directory relative to the test's
+        # working directory, the runfiles root.
+        screenshots = native.package_name() + "/" + _SCREENSHOTS
         android_local_test(
             name = "tests",
             size = "small",
             test_class = suite_package + ".ModuleTests",
             shard_count = shards if shards > 1 else None,
-            jvm_flags = _TEST_JVM_FLAGS,
+            jvm_flags = _TEST_JVM_FLAGS + ["-Dandroidbuild.screenshots.dir=" + screenshots],
             # The test's R class (in the module's package) carries the ids of the resource APK
             # Robolectric loads, merged from the library and its dependencies.
             custom_package = custom_package,
             deps = [library] + android_test_deps,
             robolectric_properties_file = "//bazel/robolectric:deps_properties",
-            data = ["//bazel/robolectric:android_all"],
+            data = ["//bazel/robolectric:android_all"] + native.glob([_SCREENSHOTS + "/**"], allow_empty = True),
             # First, so tests load the -jvm variants of libraries the APK uses as -android.
             runtime_deps = ["//third_party/jvm_test_variants", ":test_lib"],
         )

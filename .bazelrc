@@ -53,6 +53,15 @@ test --sandbox_default_allow_network=false
 # not one per core: 2 on a 4 GB VM, the 4 cores' worth on CI's 16 GB runner.
 test --default_test_resources=memory=1024
 
+# --- Screenshot tests ----------------------------------------------------------------------------
+# Record screenshot tests' goldens into the source tree instead of comparing them:
+#   ANDROIDBUILD_RECORD_SCREENSHOTS=$PWD bazel test --config=record-screenshots //foundation/designsystem:tests
+# The variable (the workspace root; --test_env doesn't expand %workspace%) passes through from the
+# shell. The tests write to the workspace, so they run outside the sandbox and are never cached.
+test:record-screenshots --test_env=ANDROIDBUILD_RECORD_SCREENSHOTS
+test:record-screenshots --strategy=TestRunner=local
+test:record-screenshots --nocache_test_results
+
 # --- Coverage ----------------------------------------------------------------------------------
 # `bazel coverage //...` runs the tests with JaCoCo and writes one lcov report of the modules'
 # sources to bazel-out/_coverage/_coverage_report.dat (CI checks it with ci/coverage_floor.py).

@@ -52,3 +52,16 @@ android_library(
         "@maven//:androidx_compose_ui_ui_test_manifest",
     ],
 )
+
+# Screenshot tests on the JVM, for a module's test_deps: Compose UI tests plus Roborazzi, which
+# compares a node's image with a golden in the module's src/test/screenshots (data of the module's
+# tests, bazel/defs.bzl). Record goldens with `bazel test --config=record-screenshots`.
+android_library(
+    name = "screenshot_test",
+    testonly = True,
+    visibility = ["//visibility:public"],
+    exports = [
+        ":compose_ui_test",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi",
+    ],
+)

@@ -3,6 +3,7 @@ load("//bazel:defs.bzl", "kt_android_module")
 kt_android_module(
     compose = True,
     custom_package = "dev.jasonpearson.android.foundation.designsystem",
+    test_deps = ["//bazel/robolectric:screenshot_test"],
     deps = [
         "//foundation/designassets",
         "@maven//:androidx_activity_activity_compose",

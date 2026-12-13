@@ -12,8 +12,8 @@ rules_jvm_external's Maven resolver differs from Gradle in two ways that break a
 So this script treats Gradle's resolution of the app as the source of truth. It repins, and pins
 (in GRADLE_ALIGNMENT in MODULE.bazel) every artifact that resolved older than Gradle resolves
 it, every artifact in a strict-range conflict, AndroidX roots that resolved older than their
--android artifact, and -android/-jvm variants Gradle uses that Bazel never fetched, until nothing
-changes. It first regenerates bazel/versions.MODULE.bazel from gradle/libs.versions.toml
+-android artifact, and -android/-jvm variants Gradle uses that Bazel never fetched (for the app,
+and for the unit tests in TEST_CONFIGURATIONS), until nothing changes. It first regenerates bazel/versions.MODULE.bazel from gradle/libs.versions.toml
 (sync_versions.py: the declared artifacts, BOMs, and kotlinc with its hashes), so a catalog bump,
 Kotlin included, needs nothing else. A declared artifact older than Gradle resolves it (a Bazel-only
 artifact's catalog version lags) fails: raise its version in the catalog.
@@ -48,7 +48,11 @@ JVM_TEST_RE = re.compile(r"(JVM_TEST_VARIANTS = \[\n)(.*?)(\])", re.S)
 CONFLICT_RE = re.compile(r"Could not resolve version conflict among \[(.*)\]")
 # A Gradle dependency report line: group:artifact:version, optionally "-> resolved".
 GRADLE_DEP_RE = re.compile(r"([\w.\-]+):([\w.\-]+):(\{[^}]*\}|[\w.\-+]+)(?: -> ([\w.\-+]+))?")
-GRADLE_CONFIGURATIONS = ["releaseRuntimeClasspath", "debugAndroidTestRuntimeClasspath"]
+GRADLE_CONFIGURATIONS = [(":app", "releaseRuntimeClasspath"), (":app", "debugAndroidTestRuntimeClasspath")]
+# Unit test classpaths with multiplatform libraries the app doesn't use (Roborazzi). They only add
+# the variants Gradle picks for those libraries' roots; versions stay aligned with the app alone,
+# and where the app uses another variant of a root, the app's wins.
+TEST_CONFIGURATIONS = [(":foundation:designsystem", "debugUnitTestRuntimeClasspath")]
 VARIANT_SUFFIXES = ("-android", "-jvm")
 
 
@@ -82,8 +86,9 @@ def write_variants(variants):
     MODULE.write_text(VARIANTS_RE.sub(lambda m: m.group(1) + body + m.group(3), MODULE.read_text()))
 
 
-def missing_variants(gradle, variants):
-    """coords -> replacement for GRADLE_VARIANTS, matching the variants Gradle picks for the app:
+def missing_variants(gradle, variants, tests):
+    """coords -> replacement for GRADLE_VARIANTS, matching the variants Gradle picks for the app
+    (gradle) and, for roots the app doesn't use, for the unit tests (tests):
 
     - a multiplatform root Bazel has but that doesn't depend on the variant Gradle uses (a root
       POM doesn't always list its variants): redirect the root to the variant;
@@ -96,10 +101,11 @@ def missing_variants(gradle, variants):
     for key, deps in lock.get("dependencies", {}).items():
         depends_on[":".join(key.split(":")[:2])] = {":".join(d.split(":")[:2]) for d in deps}
     missing = {}
-    for coords in gradle:
+    for coords in [*gradle, *tests]:
         root = next((coords[: -len(s)] for s in VARIANT_SUFFIXES if coords.endswith(s)), None)
         if root and root in locked and coords not in depends_on.get(root, set()):
-            missing[root] = coords
+            # The app's variant of a root comes first and wins.
+            missing.setdefault(root, coords)
     for coords in locked:
         if coords.endswith("-jvm") and coords not in gradle:
             android = coords[: -len("-jvm")] + "-android"
@@ -172,12 +178,13 @@ def locked_versions():
     return {":".join(key.split(":")[:2]): value["version"] for key, value in artifacts.items()}
 
 
-def gradle_versions():
-    """group:artifact -> version Gradle resolves for the app (the highest, after constraints)."""
+def gradle_versions(configurations=GRADLE_CONFIGURATIONS):
+    """group:artifact -> version Gradle resolves for the (project, configuration)s, by default the
+    app's (the highest, after constraints)."""
     resolved = {}
-    for configuration in GRADLE_CONFIGURATIONS:
+    for project, configuration in configurations:
         report = subprocess.run(
-            ["./gradlew", "-q", ":app:dependencies", "--configuration", configuration],
+            ["./gradlew", "-q", f"{project}:dependencies", "--configuration", configuration],
             check=True,
             capture_output=True,
             text=True,
@@ -264,6 +271,7 @@ def main():
         return 1
 
     gradle = gradle_versions()
+    tests = gradle_versions(TEST_CONFIGURATIONS)
     declared = declared_artifacts()
     drift = {
         coords: (version, gradle_version_for(coords, gradle))
@@ -284,7 +292,7 @@ def main():
             changes = {c: v for c, v in lagging_pins(gradle).items() if c not in declared}
             for coords, version in sorted(changes.items()):
                 print(f"{coords} resolves older than Gradle's {version}")
-            missing = missing_variants(gradle, read_variants())
+            missing = missing_variants(gradle, read_variants(), tests)
             for root, variant in sorted(missing.items()):
                 print(f"{root} should resolve to {variant}, as in Gradle")
             tests_in_sync = sync_jvm_test_variants(read_variants(), write=False)
@@ -300,12 +308,12 @@ def main():
             return 1
         else:
             new = lagging_pins(gradle)
-            missing = missing_variants(gradle, variants)
+            missing = missing_variants(gradle, variants, tests)
             if missing:
                 for root, variant in sorted(missing.items()):
                     print(f"Redirecting {root} to {variant}")
                     if variant not in locked_versions():
-                        new[variant] = gradle[variant]
+                        new[variant] = gradle.get(variant) or tests[variant]
                 variants.update(missing)
                 write_variants(variants)
         new = {c: v for c, v in new.items() if c not in declared and pins.get(c) != v}

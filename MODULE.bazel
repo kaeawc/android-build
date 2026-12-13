@@ -196,8 +196,11 @@ GRADLE_ALIGNMENT = [
     "androidx.test:core:1.7.0",
     "androidx.tracing:tracing-android:2.0.5",
     "androidx.window:window-core-android:1.5.0",
+    "com.dropbox.differ:differ-jvm:0.3.0",
     "com.google.errorprone:error_prone_annotations:2.30.0",
     "com.squareup.okio:okio:3.18.1",
+    "io.github.takahirom.roborazzi:roborazzi-core-android:1.79.0",
+    "io.github.takahirom.roborazzi:roborazzi-painter-jvm:1.79.0",
     "org.jetbrains.androidx.lifecycle:lifecycle-common:2.11.0",
     "org.jetbrains.androidx.lifecycle:lifecycle-common-jvm:2.11.0",
     "org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.11.0",
@@ -233,6 +236,8 @@ GRADLE_ALIGNMENT = [
     "org.jetbrains.compose.ui:ui-util-android:1.12.2",
     "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0",
     "org.jetbrains.kotlinx:kotlinx-datetime:0.8.0",
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.3.3",
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.3.3",
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
     "org.jetbrains:annotations:23.0.0",
 ]
@@ -275,7 +280,10 @@ GRADLE_VARIANTS = {
     "androidx.tracing:tracing": "androidx.tracing:tracing-android",
     "androidx.window:window-core": "androidx.window:window-core-android",
     "androidx.window:window-core-jvm": "androidx.window:window-core-android",
+    "com.dropbox.differ:differ": "com.dropbox.differ:differ-jvm",
     "com.squareup.okhttp3:okhttp-jvm": "com.squareup.okhttp3:okhttp-android",
+    "io.github.takahirom.roborazzi:roborazzi-core": "io.github.takahirom.roborazzi:roborazzi-core-android",
+    "io.github.takahirom.roborazzi:roborazzi-painter": "io.github.takahirom.roborazzi:roborazzi-painter-jvm",
     "org.jetbrains.androidx.lifecycle:lifecycle-common": "org.jetbrains.androidx.lifecycle:lifecycle-common-jvm",
     "org.jetbrains.androidx.lifecycle:lifecycle-runtime": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-android",
     "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-android",
@@ -293,6 +301,8 @@ GRADLE_VARIANTS = {
     "org.jetbrains.compose.ui:ui-unit": "org.jetbrains.compose.ui:ui-unit-android",
     "org.jetbrains.compose.ui:ui-util": "org.jetbrains.compose.ui:ui-util-android",
     "org.jetbrains.kotlinx:kotlinx-datetime": "org.jetbrains.kotlinx:kotlinx-datetime-jvm",
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring": "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm",
+    "org.jetbrains.kotlinx:kotlinx-io-core": "org.jetbrains.kotlinx:kotlinx-io-core-jvm",
 }
 
 [

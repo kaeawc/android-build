@@ -72,6 +72,7 @@ _maven.install(
         "io.coil-kt.coil3:coil-compose-android:3.6.3",
         "io.coil-kt.coil3:coil-network-okhttp-android:3.6.3",
         "io.coil-kt.coil3:coil-svg-android:3.6.3",
+        "io.github.takahirom.roborazzi:roborazzi:1.79.0",
         "junit:junit:4.13.2",
         "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0",
         "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
