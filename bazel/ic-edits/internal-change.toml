@@ -1,0 +1,6 @@
+description = "An internal constant changed (data/articles): dependents don't recompile, its tests do"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/ReadingTime.kt"
+old = "internal const val WORDS_PER_MINUTE = 265"
+new = "internal const val WORDS_PER_MINUTE = 250"

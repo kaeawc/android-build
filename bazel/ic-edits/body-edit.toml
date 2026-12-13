@@ -1,0 +1,6 @@
+description = "A function body in a leaf module (data/articles)"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/ReadingTime.kt"
+old = "    if (words == 0) return null"
+new = "    if (words <= 0) return null"

@@ -1,0 +1,6 @@
+description = "A string resource's value (feature/widget): no Kotlin source changes"
+
+[[change]]
+path = "feature/widget/src/main/res/values/strings.xml"
+old = "<string name=\"latest_article_widget_label\">Latest article</string>"
+new = "<string name=\"latest_article_widget_label\">Newest article</string>"

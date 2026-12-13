@@ -68,7 +68,10 @@ bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = Tru
 # the worker's incremental compilation. Until a release does, build rules_kotlin from
 # 0xLucasMarcal/rules_kotlin#1: one commit on bazel-contrib/rules_kotlin master of 2026-12-01.
 # Its toolchain accepts language versions up to 2.4 (bazel/kotlin/BUILD.bazel). #477 tracks
-# dropping this override.
+# dropping this override. Plan: when bazel-contrib/rules_kotlin#1586 merges, point the URL at
+# bazel-contrib/rules_kotlin and this commit at the merge commit (no fork), without waiting for a
+# release; drop the override at the first release that has it. Run bazel/scripts/ic_check.py on
+# every change here.
 _RULES_KOTLIN_COMMIT = "0ceecb7cbdcd9b4e6574937afe10aac86fc8d401"
 
 archive_override(

@@ -1,0 +1,91 @@
+name: "IC Check"
+
+# Kotlin incremental compilation must produce the outputs a clean build does: the persistent
+# worker's flags aren't part of the action key, so a wrong incremental result would be cached and
+# shared as a clean one. bazel/scripts/ic_check.py applies each edit in bazel/ic-edits/, builds it
+# incrementally and without workers, and fails on any difference in the Kotlin jars or the APK's
+# dex files (docs/bazel.md, "Kotlin incremental compilation").
+#
+# Runs weekly, by hand, and on pull requests that change what Kotlin compiles with.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".bazelrc"
+      - ".bazelversion"
+      - "MODULE.bazel"
+      - "bazel/kotlin/**"
+      - "bazel/ic-edits/**"
+      - "bazel/scripts/ic_check.py"
+      - ".github/workflows/ic-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ic-check:
+    name: "IC Check (${{ matrix.name }})"
+    runs-on: ${{ matrix.os }}
+    # Two cold builds of //... (incremental and reference side), the warm-up, then two builds per
+    # edit and one after restoring it.
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "Linux"
+            os: ubuntu-latest
+            args: ""
+          - name: "Linux, sandboxed workers"
+            os: ubuntu-latest
+            args: "--sandboxed-workers"
+          - name: "macOS arm64"
+            os: macos-15
+            args: ""
+          # A deliberately stale build (the edited target rebuilt, its dependents not) must fail.
+          - name: "Linux, self-test"
+            os: ubuntu-latest
+            args: "--self-test --no-warm-up --targets //core/common //core/network"
+    steps:
+      - name: "Git Checkout"
+        uses: actions/checkout@v7
+
+      # Two output bases of //... don't fit next to the runner image's preinstalled toolchains.
+      # (Not /usr/local/lib/node_modules: the image's bazel is the npm bazelisk there.)
+      - name: "Free disk space"
+        if: runner.os == 'Linux'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+
+      # The check builds without a disk cache: a cached output would hide the compilation it checks.
+      - uses: ./.github/actions/bazel-setup
+        with:
+          disk-cache: false
+
+      - name: "bazel/scripts/ic_check.py ${{ matrix.args }}"
+        run: |
+          bazel/scripts/ic_check.py --report --report-file "$RUNNER_TEMP/ic-report.md" \
+            --workdir "$RUNNER_TEMP/ic-check" --bazel-flag=--config=ci ${{ matrix.args }}
+
+      - name: "Report"
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/ic-report.md" ]]; then
+            cat "$RUNNER_TEMP/ic-report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: "Store logs"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ic-check-logs-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/ic-report.md
+            ${{ runner.temp }}/ic-check/*.log
+          if-no-files-found: ignore

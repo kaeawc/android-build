@@ -1,0 +1,13 @@
+description = "A field added to a @Serializable class (data/articles): its generated serializer changes"
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/CacheModels.kt"
+old = '''
+    val primaryTag: CachedTag?,
+    val url: String?,
+)'''
+new = '''
+    val primaryTag: CachedTag?,
+    val url: String?,
+    val cachedBy: String? = null,
+)'''

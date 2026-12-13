@@ -92,7 +92,45 @@ bazel build --config=ic-summary //feature/photography
 ```
 
 Worker flags aren't part of action keys, so incremental and clean builds share disk and remote
-cache entries. CI compiles each target once, so it never creates incremental state.
+cache entries. CI's builds compile each target once, so they never create incremental state.
+
+### Checking incremental compilation
+
+Because incremental and clean results share cache entries, an incremental compilation must
+produce exactly what a clean one does. `bazel/scripts/ic_check.py` checks that for a fixed list of
+edits in `bazel/ic-edits/` (one TOML file each): a body edit, a private function added, a public
+signature change, an `internal` change, an inline function body, a `@Composable` body, a field
+added to a `@Serializable` class, a Metro `@Provides` body, a file added, deleted and renamed, a
+class moved between files, and a resource-only edit.
+
+It builds the targets in two output bases: one compiles Kotlin in the persistent workers as
+`.bazelrc` sets them up, the other with a copy of `.bazelrc` without the incremental compilation
+flags, so its workers compile every action from scratch. (`--reference-strategy=sandboxed` compiles
+the reference side without workers instead: one JVM per action, too slow and memory-hungry for
+`//...` on a GitHub runner.) Neither uses a disk or remote cache. After a warm-up that gives every
+target incremental state, it applies each edit, builds both sides and compares every Kotlin jar
+(entry contents, not timestamps) and the APK's `classes*.dex`, then restores the tree and compares
+again. Any difference fails.
+
+```
+bazel/scripts/ic_check.py --report                     # all edits, prints a table
+bazel/scripts/ic_check.py --report --sandboxed-workers # with --config=ic-sandboxed
+bazel/scripts/ic_check.py --edits body-edit --targets //app
+bazel/scripts/ic_check.py --self-test                  # a stale build must be reported
+```
+
+The table lists, per edit, the sources recompiled (from `--config=ic-summary`), the Kotlin compile
+time (`KotlinCompile` actions in the build's profile), the build time, and whether the outputs
+matched. A run of all edits takes the better part of an hour from cold. The IC Check workflow
+(`.github/workflows/ic-check.yml`) runs it weekly, by hand, and on pull requests that change
+`MODULE.bazel`, `.bazelrc`, `bazel/kotlin/` or the check itself, on Linux (with and without
+sandboxed workers) and macOS arm64.
+
+`--config=ic-sandboxed` (`--worker_sandboxing`, `--experimental_worker_multiplex_sandboxing`)
+keeps a worker from reading inputs its action didn't declare. `--experimental_worker_strict_flagfiles`
+isn't in it: Bazel's own Javac worker actions pass a flagfile before their last argument, which it
+rejects. It isn't the default yet: it moves into `build` once the check passes with it and its cost
+on a one-line edit is measured (#489).
 
 No rules_kotlin release compiles incrementally yet. 2.5.0 has the Build Tools API compilation and
 the per-source jdeps ([#1799](https://github.com/bazel-contrib/rules_kotlin/pull/1799)) it needs, but
@@ -100,8 +138,11 @@ not the worker's incremental compilation, which is
 [0xLucasMarcal/rules_kotlin#1](https://github.com/0xLucasMarcal/rules_kotlin/pull/1): one commit on
 bazel-contrib/rules_kotlin master of 2026-12-01. `MODULE.bazel` builds rules_kotlin from that
 commit with `archive_override`. The 2.5.0 release can't take it as a patch: it ships the worker
-prebuilt (`rules_kotlin.jar`). Once a release includes it, delete the `archive_override` and move
-`language_version` to 2.5 (#477).
+prebuilt (`rules_kotlin.jar`). As soon as upstream merges its incremental compilation
+([bazel-contrib/rules_kotlin#1586](https://github.com/bazel-contrib/rules_kotlin/pull/1586)),
+`_RULES_KOTLIN_COMMIT` moves to that merge commit on bazel-contrib/rules_kotlin, without waiting
+for a release; once a release includes it, the `archive_override` goes (#477). Kotlin language 2.5
+waits for the same move: the pinned commit's toolchain accepts language versions up to 2.4.
 
 ### Bumping Kotlin
 

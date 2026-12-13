@@ -1,0 +1,13 @@
+description = "A source file deleted (data/articles): the setup adds it and builds, the change deletes it"
+
+[[setup]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/IcCheckDeleted.kt"
+create = '''
+package dev.jasonpearson.android.data.articles
+
+internal class IcCheckDeleted(val minutes: Int)
+'''
+
+[[change]]
+path = "data/articles/src/main/kotlin/dev/jasonpearson/android/data/articles/IcCheckDeleted.kt"
+delete = true
