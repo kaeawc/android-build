@@ -49,6 +49,10 @@ extensions.configure<LibraryExtension> {
 
     defaultConfig { minSdk = version("build-android-minSdk").toInt() }
 
+    // Robolectric tests load the module's resources and merged manifest, as Bazel's
+    // android_local_test does for every Android module.
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
     compileOptions {
         sourceCompatibility = javaTarget
         targetCompatibility = javaTarget

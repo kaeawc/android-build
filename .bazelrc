@@ -42,6 +42,9 @@ common --downloader_config=bazel/downloader.cfg
 build --incompatible_strict_action_env
 build --experimental_reuse_sandbox_directories
 test --test_output=errors
+# Tests run without network (loopback still works), so none can download what Robolectric or
+# a test needs: it must be a declared, pinned input.
+test --sandbox_default_allow_network=false
 
 # --- Test resources ----------------------------------------------------------------------------
 # Each test reserves 1 GB of Bazel's local memory budget (--local_resources, 67% of RAM by
@@ -64,6 +67,9 @@ test --default_test_resources=memory=1024
 coverage --combined_report=lcov
 coverage --instrumentation_filter=^//(app|client|core|data|feature|foundation|subsystem)[/:],-:test_lib$,-^//core/common[/:]
 coverage --build_tests_only
+# android_local_test's coverage runner finds the test's jar under this runfiles prefix, which
+# defaults to rules_android's own repository; the tests are the main repository's.
+coverage --@rules_android//rules/flags:runfiles_root_prefix=_main/
 
 # CI: compact, colored logs. (CI compiles each target once, so incremental state is never created.)
 build:ci --show_progress_rate_limit=30

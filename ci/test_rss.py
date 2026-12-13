@@ -25,7 +25,7 @@ MAX_ROWS = 15
 
 
 def target_of(relative):
-    """The test target (shard included) of a test.log path relative to bazel-testlogs, or None."""
+    """The test target (shard included) of a test.log path relative to the test logs root, or None."""
     parts = relative.parts
     if parts[-1] != "test.log":
         return None
