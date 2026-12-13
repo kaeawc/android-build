@@ -84,8 +84,10 @@ def _kotlin_name(name):
     return ".".join(["`%s`" % part for part in name.split(".")])
 
 def _unit_tests(library, deps, plugins, extra_deps = [], excludes = []):
-    """A test library compiled once, and one sharded JUnit target (:tests) that runs every
-    *Test.kt class in it. Run one class with --test_filter=<class name>."""
+    """A test library compiled once, and one sharded JUnit target (:tests) for its classes.
+
+    :tests runs every *Test.kt class in the library; run one with --test_filter=<class name>.
+    """
     srcs = native.glob(_TEST_SRCS, exclude = excludes, allow_empty = True)
     test_classes = [_test_class(src) for src in srcs if src.endswith("Test.kt")]
     if not test_classes:
