@@ -57,7 +57,9 @@ SELF_TEST_EDIT = "inline-function-body"
 WARM_UP_COMMENT = "\n// ic-check warm-up\n"
 # A source set: <module>/src/<set>/(kotlin|java)/...
 SOURCE_SET_RE = re.compile(r"^(.*?/src/[^/]+)/(?:kotlin|java)/.+\.kt$")
-SUMMARY_SOURCES_RE = re.compile(r"(\d+)\s+(?:of\s+\d+\s+)?(?:source|file)s?\b", re.I)
+# The worker's --config=ic-summary line: "kotlin incremental compilation: incremental, 2/8 sources
+# compiled, backup 59 ms, ...": sources compiled out of the target's sources.
+SUMMARY_SOURCES_RE = re.compile(r"(\d+)/(\d+) sources compiled")
 
 
 @dataclass
@@ -315,10 +317,12 @@ def compare(ic: dict, reference: dict) -> list[str]:
 
 
 def sources_recompiled(summary: list[str]) -> str:
-    counts = [int(m.group(1)) for line in summary for m in [SUMMARY_SOURCES_RE.search(line)] if m]
-    if counts:
-        return str(sum(counts))
-    return "?" if summary else "0"
+    """Sources compiled / sources of the compiled targets, summed over the build's compilations."""
+    counts = [(int(m.group(1)), int(m.group(2))) for line in summary for m in [SUMMARY_SOURCES_RE.search(line)] if m]
+    if not counts:
+        return "?" if summary else "0"
+    compiled, total = sum(c for c, _ in counts), sum(t for _, t in counts)
+    return f"{compiled}/{total} ({len(counts)} compilations)"
 
 
 def run(args: argparse.Namespace) -> int:
