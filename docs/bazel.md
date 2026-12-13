@@ -207,6 +207,12 @@ Notes on how dependencies resolve differently from Gradle:
   is bumped, update both jars' versions and sha256s: `android-all-instrumented` to what the new
   release's `DefaultSdkProvider` maps SDK 37 to, the native runtime to what
   `org.robolectric:nativeruntime` depends on.
+- **Compose UI tests on the JVM** run the same way: `createComposeRule()` under Robolectric, no
+  device (`feature/about`'s `AboutScreenTest`). The module puts `//bazel/robolectric:compose_ui_test`
+  in `test_deps` (Gradle: `testImplementation` of `libs.compose.ui.junit` and `libs.robolectric`,
+  `debugImplementation` of `libs.compose.ui.test.manifest`). An Android module's `test_deps` are also
+  its `android_local_test`'s `deps`, so `ui-test-manifest`'s `ComponentActivity` merges into the
+  test's manifest.
 
 ## Lock files
 
