@@ -225,6 +225,16 @@ modules with Metro) are listed in the report with no line data, so their lines c
 The other Compose modules (`foundation/designsystem`, `feature/widget`, `feature/saved`) are
 attributed.
 
+## Test resources
+
+Each module's tests run with a 512 MB heap (`-Xmx512m`, `_TEST_JVM_FLAGS` in `bazel/defs.bzl`),
+and each test reserves 1 GB of Bazel's local memory budget (`--default_test_resources` in
+`.bazelrc`). Bazel schedules tests by memory as well as cores, so a small VM runs only as many test
+JVMs at once as fit: 2 on a 4 GB machine. After its last test, each module's suite prints its JVM's
+peak RSS to `test.log` (Linux). CI's Unit Tests job lists the largest in the job summary and fails
+when one is over 1 GB ([`ci/test_rss.py`](../ci/test_rss.py)). To read them locally after
+`bazel test //...`: `python3 ci/test_rss.py bazel-testlogs`.
+
 ## Same tests as Gradle
 
 Android Studio runs the unit tests through Gradle, so both builds must run the same ones. Bazel's

@@ -131,7 +131,7 @@ Dependabot opens update PRs for the Gradle catalog, Bazel modules and GitHub Act
 | Job | What it checks |
 |---|---|
 | Build APK | `bazel build //app //app:instrumentation_tests_apk`, uploads the debug and test APKs |
-| Unit Tests | `bazel test //...` (pull requests: `--build_tests_only`) |
+| Unit Tests | `bazel test //...` (pull requests: `--build_tests_only`); fails if a test JVM's peak RSS is over 1 GB (`ci/test_rss.py`, the largest in the job summary) |
 | Gradle Unit Tests, Unit Test Counts | `./gradlew testDebugUnitTest`; fails if a module's unit test cases under Gradle differ from Bazel's, listing them (`ci/test_counts.py`, per-module counts in the job summary) |
 | Coverage | `bazel coverage //...`, uploads the lcov report; fails if line coverage is below `ci/coverage-floor.txt` or a pull request lowers that floor (`ci/coverage_floor.py`, per-module coverage in the job summary) |
 | Module Graph Check | Bazel analysis of `//...` (layer visibility) and buildifier |
