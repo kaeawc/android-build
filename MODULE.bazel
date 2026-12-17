@@ -59,7 +59,7 @@ single_version_override(
     version = "3.1.2",
 )
 
-bazel_dep(name = "rules_kotlin", version = "2.4.21")
+bazel_dep(name = "rules_kotlin", version = "2.5.0")
 
 bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = True)
 
