@@ -61,7 +61,7 @@ single_version_override(
 
 bazel_dep(name = "rules_kotlin", version = "2.4.21")
 
-bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = True)
+bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
 
 # Kotlin incremental compilation through the Build Tools API isn't in a rules_kotlin release yet:
 # 2.5.0 has the Build Tools API compilation and the per-source jdeps (#1799) it builds on, but not
