@@ -162,7 +162,7 @@ GRADLE_ALIGNMENT = [
     "androidx.compose.ui:ui-test:1.13.1",
     "androidx.compose.ui:ui-test-android:1.13.1",
     "androidx.compose.ui:ui-test-junit4-android:1.13.1",
-    "androidx.core:core:1.19.1",
+    "androidx.core:core:1.20.0",
     "androidx.datastore:datastore:1.3.0",
     "androidx.datastore:datastore-core:1.3.0",
     "androidx.datastore:datastore-core-okio:1.3.0",
